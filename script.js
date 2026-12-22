@@ -10,26 +10,16 @@
    CONFIGURATION À PERSONNALISER
    -------------------------------------------------------------------------- */
 
-// Chemins générés automatiquement selon la nomenclature de catalogue.js.
-// En mode démo, seules les images réellement fournies sont utilisées.
-const NB_IMAGES_DEMO = 44;
-const NB_SIDES_DEMO = 8;
-
+// Les sides sont mutualisés : décors, posters, bannière et fonds de sections.
 const SIDES = [];
 const nombreSides = LIMITER_AUX_FICHIERS_DEMO ? NB_SIDES_DEMO : DERNIERE_SIDE;
 for (let i = 1; i <= nombreSides; i++) {
   SIDES.push(cheminSide(i));
 }
 
-const IMAGES_DECOR = [];
-const nombreImagesDecor = LIMITER_AUX_FICHIERS_DEMO ? NB_IMAGES_DEMO : DERNIERE_IMAGE;
-for (let i = 1; i <= nombreImagesDecor; i++) {
-  IMAGES_DECOR.push(cheminImage(i));
-}
-
-const NB_PAGES = GENRES_PAR_PAGE.length;
+const NB_PAGES = CATEGORIES_PAR_PAGE.length;
 const LIMITE_ACCUEIL = 50; // Nombre maximum de vidéos dans les nouveautés
-const NB_ALEATOIRES = 6;   // Nombre de vidéos dans la sélection d'accueil
+const NB_ALEATOIRES = 8;   // Nombre de vidéos dans la sélection d'accueil
 
 /* --------------------------------------------------------------------------
    Petits utilitaires
@@ -71,13 +61,13 @@ function slugifier(texte) {
    Logique de rangement du catalogue (pure, testable sans navigateur)
    -------------------------------------------------------------------------- */
 
-/* Répartit les vidéos selon GENRES_PAR_PAGE. Une vidéo multi-genres
-   apparaît une fois sur chaque page correspondant à l'un de ses genres. */
+/* Répartit les vidéos selon CATEGORIES_PAR_PAGE. Une vidéo multi-catégories
+   apparaît une fois sur chaque page correspondant à l'une de ses catégories. */
 function repartitionParPage(videos) {
-  return GENRES_PAR_PAGE.map((genre) => {
-    const genreRecherche = slugifier(genre);
+  return CATEGORIES_PAR_PAGE.map((categorie) => {
+    const categorieRecherche = slugifier(categorie);
     return videos.filter((video) =>
-      (video.genres || []).some((g) => slugifier(g) === genreRecherche)
+      (video.categories || []).some((g) => slugifier(g) === categorieRecherche)
     );
   });
 }
@@ -208,11 +198,11 @@ function creerCarte(video) {
   acteurs.textContent = (video.acteurs || []).join(", ");
 
   infos.append(titre, meta, acteurs);
-  if (video.genres && video.genres.length) {
-    const genres = document.createElement("p");
-    genres.className = "carte-genres";
-    genres.textContent = video.genres.join(" · ");
-    infos.appendChild(genres);
+  if (video.categories && video.categories.length) {
+    const categories = document.createElement("p");
+    categories.className = "carte-categories";
+    categories.textContent = video.categories.join(" · ");
+    infos.appendChild(categories);
   }
   carte.append(vignette, infos);
 
@@ -272,13 +262,13 @@ function decorerCotes() {
 }
 
 /* --------------------------------------------------------------------------
-   Page d'accueil : bannière, 6 vidéos aléatoires + 50 vidéos récentes
+   Page d'accueil : bannière, 8 vidéos aléatoires + 50 vidéos récentes
    -------------------------------------------------------------------------- */
 
 function initialiserAccueil() {
   const banniere = document.getElementById("banniere");
-  if (banniere && IMAGES_DECOR.length) {
-    banniere.style.backgroundImage = "url('" + hasard(IMAGES_DECOR) + "')";
+  if (banniere && SIDES.length) {
+    banniere.style.backgroundImage = "url('" + hasard(SIDES) + "')";
   }
   afficherGrille(
     document.getElementById("grille-aleatoires"),
@@ -294,7 +284,7 @@ function initialiserAccueil() {
 }
 
 /* --------------------------------------------------------------------------
-   Pages de catalogue : tranche de vidéos + navigation de pagination
+   Pages de catégories : sélection de vidéos + navigation de pagination
    -------------------------------------------------------------------------- */
 
 function initialiserPageCatalogue() {
@@ -302,10 +292,10 @@ function initialiserPageCatalogue() {
   const pages = repartitionParPage(CATALOGUE);
   const videos = pages[numero - 1] || [];
 
-  const genre = GENRES_PAR_PAGE[numero - 1] || "Genre inconnu";
+  const categorie = CATEGORIES_PAR_PAGE[numero - 1] || "Catégorie inconnue";
   const titre = document.getElementById("titre-page");
-  if (titre) titre.textContent = genre + " — page " + numero + " sur " + NB_PAGES;
-  document.title = "Ma Vidéothèque — " + genre;
+  if (titre) titre.textContent = categorie + " — page " + numero + " sur " + NB_PAGES;
+  document.title = "Ma Vidéothèque — " + categorie;
 
   afficherGrille(document.getElementById("grille-page"), videos);
   construirePagination(numero);
@@ -340,7 +330,7 @@ function construirePagination(numero) {
     const lien = element(String(p), "pages/page" + p + ".html", {
       actif: p === numero
     });
-    lien.title = "Page " + p + " : " + GENRES_PAR_PAGE[p - 1];
+    lien.title = "Page " + p + " : " + CATEGORIES_PAR_PAGE[p - 1];
     lien.setAttribute("aria-label", lien.title);
     nav.appendChild(lien);
   }
@@ -352,8 +342,23 @@ function construirePagination(numero) {
 }
 
 /* --------------------------------------------------------------------------
-   Page Acteurs : une section par acteur + barre de filtres A-Z
+   Page Acteurs : annuaire photo, sections et filtres A-Z
    -------------------------------------------------------------------------- */
+
+function urlPhotoActeur(acteur, index) {
+  if (PHOTOS_ACTEURS[acteur]) return PHOTOS_ACTEURS[acteur];
+  return SIDES.length ? SIDES[index % SIDES.length] : "";
+}
+
+function creerPhotoActeur(acteur, index, classe) {
+  const url = urlPhotoActeur(acteur, index);
+  if (!url) return null;
+  const photo = document.createElement("img");
+  photo.className = classe;
+  photo.src = url;
+  photo.alt = "Photo de " + acteur;
+  return photo;
+}
 
 function initialiserActeurs() {
   const conteneur = document.getElementById("liste-acteurs");
@@ -366,12 +371,16 @@ function initialiserActeurs() {
     const section = document.createElement("section");
     section.className = "acteur-section";
     section.id = "acteur-" + slugifier(g.acteur);
-    // Une image de fond différente par section (décor très discret en CSS).
-    const imageFond = IMAGES_DECOR[(i * 5 + 12) % IMAGES_DECOR.length];
-    section.style.setProperty("--img-fond", "url('" + imageFond + "')");
+    if (SIDES.length) {
+      const imageFond = SIDES[(i * 5 + 12) % SIDES.length];
+      section.style.setProperty("--img-fond", "url('" + imageFond + "')");
+    }
 
     const titre = document.createElement("h2");
-    titre.textContent = g.acteur;
+    const photo = creerPhotoActeur(g.acteur, i, "acteur-photo");
+    if (photo) titre.appendChild(photo);
+    titre.appendChild(document.createTextNode(g.acteur));
+
     const compteur = document.createElement("span");
     compteur.className = "compteur";
     compteur.textContent =
@@ -384,7 +393,48 @@ function initialiserActeurs() {
     afficherGrille(grille, g.videos);
   });
 
+  construireAnnuaireActeurs(groupes);
   construireFiltres(groupes);
+}
+
+/* Annuaire cliquable : photo, nom et nombre de vidéos ; défilement doux
+   vers la section de l'acteur sans rechargement. */
+function construireAnnuaireActeurs(groupes) {
+  const annuaire = document.getElementById("annuaire-acteurs");
+  if (!annuaire) return;
+  annuaire.textContent = "";
+
+  groupes.forEach((g, i) => {
+    const id = "acteur-" + slugifier(g.acteur);
+    const lien = document.createElement("a");
+    lien.className = "annuaire-acteur";
+    lien.href = "#" + id;
+    lien.setAttribute("aria-label", "Voir les vidéos de " + g.acteur);
+
+    const photo = creerPhotoActeur(g.acteur, i, "annuaire-photo");
+    if (photo) {
+      photo.alt = "";
+      lien.appendChild(photo);
+    }
+
+    const nom = document.createElement("span");
+    nom.className = "annuaire-nom";
+    nom.textContent = g.acteur;
+
+    const compteur = document.createElement("span");
+    compteur.className = "annuaire-compteur";
+    compteur.textContent = g.videos.length + (g.videos.length > 1 ? " vidéos" : " vidéo");
+
+    lien.append(nom, compteur);
+    lien.addEventListener("click", (e) => {
+      e.preventDefault();
+      annuaire.querySelectorAll(".annuaire-acteur").forEach((a) => a.classList.remove("actif"));
+      lien.classList.add("actif");
+      const cible = document.getElementById(id);
+      if (cible) cible.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+    annuaire.appendChild(lien);
+  });
 }
 
 /* Barre A-Z : un bouton par lettre présente, défilement doux vers la

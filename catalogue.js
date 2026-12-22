@@ -4,40 +4,37 @@
 
    >>> >>> >>> ZONE À PERSONNALISER : VOS VRAIES MÉTADONNÉES ICI <<< <<< <<<
    --------------------------------------------------------------------------
-   Nomenclature de votre collection :
-     vidéos : videos/1.mp4 à videos/1553.mp4
-     images : images/1.gif à images/1553.gif
-     sides  : images/sides/image (1).jpg à image (3197).jpg
+   Vidéos : videos/1.mp4 à videos/1553.mp4.
+   Sides  : images/sides/image (1).jpg à image (3197).jpg.
    Si vos sides portent un « s » (images (1).jpg), changez PREFIXE_SIDE.
 
-   LIMITER_AUX_FICHIERS_DEMO = true conserve les petits assets de démonstration
-   pour que le site reste utilisable immédiatement. Passez-le à false pour
-   utiliser toute votre collection d'images et de sides. Les fiches CATALOGUE
-   restent dans les deux cas à renseigner : seules les 24 démos sont fournies.
+   Les sides servent aussi de posters, de bannière, de fonds de sections et de
+   portraits de démonstration. Les fichiers originaux dans images/sides/ sont
+   conservés et restent utilisés pour les décors latéraux.
 
-   Chaque vidéo possède une liste "genres". GENRES_PAR_PAGE associe chaque
-   page à un genre : une vidéo avec plusieurs genres apparaît donc sur
-   plusieurs pages. Les noms peuvent être modifiés librement, y compris leurs
-   accents ; la comparaison ne tient pas compte de la casse ni des accents.
+   LIMITER_AUX_FICHIERS_DEMO = true utilise les 8 sides fournis avec le ZIP.
+   Passez-le à false pour utiliser vos 3197 sides. Les posters sont alors
+   associés aux sides 1 à 1553 ; en démo, ils tournent sur les 8 images.
+
+   CATEGORIES_PAR_PAGE définit le contenu de chacune des 10 pages. Une fiche
+   peut avoir plusieurs "categories" et apparaître sur plusieurs pages.
+   La comparaison ignore la casse et les accents.
+
+   PHOTOS_ACTEURS associe chaque acteur à son portrait. Remplacez les chemins
+   de démonstration par vos vraies photos, par exemple "images/acteurs/camille.jpg".
    --------------------------------------------------------------------------
-   Champs de chaque entrée :
-     fichier     : chemin de la vidéo (cheminVideo(numero) pour votre collection)
-     titre       : titre affiché sur la carte et dans la lightbox
-     acteurs     : liste des acteurs alimentant automatiquement la page Acteurs
-     date        : date ISO "AAAA-MM-JJ", utilisée pour trier les nouveautés
-     duree       : durée affichée, format "MM:SS" ou "H:MM:SS"
-     genres      : liste des genres ; chacun peut placer la vidéo sur une page
-     description : court texte affiché dans la lightbox
-     poster      : image d'attente (cheminImage(numero) pour votre collection)
+   Champs d'une fiche : fichier, titre, acteurs, date (AAAA-MM-JJ), duree,
+   categories, description et poster. Utiliser cheminVideo(n), cheminPoster(n)
+   et cheminSide(n) évite les erreurs de nomenclature.
    ========================================================================== */
 
 const DERNIERE_VIDEO = 1553;
-const DERNIERE_IMAGE = 1553;
 const DERNIERE_SIDE = 3197;
+const NB_SIDES_DEMO = 8;
 const PREFIXE_SIDE = "image (";
 const LIMITER_AUX_FICHIERS_DEMO = true;
 
-const GENRES_PAR_PAGE = [
+const CATEGORIES_PAR_PAGE = [
   "Documentaire",
   "Court-métrage",
   "Reportage",
@@ -54,13 +51,26 @@ function cheminVideo(numero) {
   return "videos/" + numero + ".mp4";
 }
 
-function cheminImage(numero) {
-  return "images/" + numero + ".gif";
-}
-
 function cheminSide(numero) {
   return "images/sides/" + PREFIXE_SIDE + numero + ").jpg";
 }
+
+function cheminPoster(numero) {
+  const nombreDisponibles = LIMITER_AUX_FICHIERS_DEMO ? NB_SIDES_DEMO : DERNIERE_SIDE;
+  const index = ((numero - 1) % nombreDisponibles) + 1;
+  return cheminSide(index);
+}
+
+const PHOTOS_ACTEURS = {
+  "Camille Durand": cheminSide(1),
+  "Karim Benali": cheminSide(2),
+  "Élise Moreau": cheminSide(3),
+  "Théo Lambert": cheminSide(4),
+  "Nora Petit": cheminSide(5),
+  "Hugo Lefèvre": cheminSide(6),
+  "Inès Rousseau": cheminSide(7),
+  "Louis Fontaine": cheminSide(8)
+};
 
 const CATALOGUE = [
   {
@@ -69,9 +79,9 @@ const CATALOGUE = [
     acteurs: ["Camille Durand", "Élise Moreau"],
     date: "2023-01-15",
     duree: "12:34",
-    genres: ["Court-métrage", "Drame"],
+    categories: ["Court-métrage", "Drame"],
     description: "Un dernier été en province, entre souvenirs et départs.",
-    poster: cheminImage(1)
+    poster: cheminPoster(1)
   },
   {
     fichier: cheminVideo(2),
@@ -79,9 +89,9 @@ const CATALOGUE = [
     acteurs: ["Karim Benali", "Nora Petit"],
     date: "2023-02-03",
     duree: "08:21",
-    genres: ["Voyage", "Documentaire", "Nature"],
+    categories: ["Voyage", "Documentaire", "Nature"],
     description: "Carnet de route d'une semaine au-dessus du cercle polaire.",
-    poster: cheminImage(2)
+    poster: cheminPoster(2)
   },
   {
     fichier: cheminVideo(3),
@@ -89,9 +99,9 @@ const CATALOGUE = [
     acteurs: ["Élise Moreau", "Hugo Lefèvre"],
     date: "2023-03-12",
     duree: "15:47",
-    genres: ["Portrait", "Court-métrage"],
+    categories: ["Portrait", "Court-métrage"],
     description: "Rencontre avec une céramiste dans son atelier lyonnais.",
-    poster: cheminImage(3)
+    poster: cheminPoster(3)
   },
   {
     fichier: cheminVideo(4),
@@ -99,9 +109,9 @@ const CATALOGUE = [
     acteurs: ["Théo Lambert", "Louis Fontaine"],
     date: "2023-04-02",
     duree: "10:05",
-    genres: ["Sport", "Reportage", "Nature"],
+    categories: ["Sport", "Reportage", "Nature"],
     description: "Un trail nocturne à travers la forêt de Fontainebleau.",
-    poster: cheminImage(4)
+    poster: cheminPoster(4)
   },
   {
     fichier: cheminVideo(5),
@@ -109,9 +119,9 @@ const CATALOGUE = [
     acteurs: ["Camille Durand", "Karim Benali"],
     date: "2023-05-21",
     duree: "06:58",
-    genres: ["Musique", "Documentaire"],
+    categories: ["Musique", "Documentaire"],
     description: "Musiciens et passagers : tranches de vie souterraines.",
-    poster: cheminImage(5)
+    poster: cheminPoster(5)
   },
   {
     fichier: cheminVideo(6),
@@ -119,9 +129,9 @@ const CATALOGUE = [
     acteurs: ["Nora Petit", "Inès Rousseau"],
     date: "2023-06-18",
     duree: "18:32",
-    genres: ["Documentaire", "Cuisine", "Portrait"],
+    categories: ["Documentaire", "Cuisine", "Portrait"],
     description: "Les vendanges vues par ceux qui les font.",
-    poster: cheminImage(6)
+    poster: cheminPoster(6)
   },
   {
     fichier: cheminVideo(7),
@@ -129,9 +139,9 @@ const CATALOGUE = [
     acteurs: ["Théo Lambert"],
     date: "2023-07-09",
     duree: "09:44",
-    genres: ["Reportage", "Documentaire"],
+    categories: ["Reportage", "Documentaire"],
     description: "Reportage au-dessus des gorges, sur un chantier hors norme.",
-    poster: cheminImage(7)
+    poster: cheminPoster(7)
   },
   {
     fichier: cheminVideo(8),
@@ -139,9 +149,9 @@ const CATALOGUE = [
     acteurs: ["Camille Durand", "Hugo Lefèvre"],
     date: "2023-08-27",
     duree: "14:12",
-    genres: ["Musique", "Court-métrage"],
+    categories: ["Musique", "Court-métrage"],
     description: "Un après-midi de guinguette au bord de la Marne.",
-    poster: cheminImage(8)
+    poster: cheminPoster(8)
   },
   {
     fichier: cheminVideo(9),
@@ -149,9 +159,9 @@ const CATALOGUE = [
     acteurs: ["Karim Benali", "Inès Rousseau"],
     date: "2023-09-16",
     duree: "11:26",
-    genres: ["Cuisine", "Documentaire", "Portrait"],
+    categories: ["Cuisine", "Documentaire", "Portrait"],
     description: "Trois chefs, un marché, des recettes de saison.",
-    poster: cheminImage(9)
+    poster: cheminPoster(9)
   },
   {
     fichier: cheminVideo(10),
@@ -159,9 +169,9 @@ const CATALOGUE = [
     acteurs: ["Élise Moreau", "Louis Fontaine"],
     date: "2023-10-08",
     duree: "16:03",
-    genres: ["Documentaire", "Portrait", "Drame"],
+    categories: ["Documentaire", "Portrait", "Drame"],
     description: "Hommage aux cinémas de quartier qui ont disparu.",
-    poster: cheminImage(10)
+    poster: cheminPoster(10)
   },
   {
     fichier: cheminVideo(11),
@@ -169,9 +179,9 @@ const CATALOGUE = [
     acteurs: ["Théo Lambert"],
     date: "2023-11-19",
     duree: "07:37",
-    genres: ["Sport", "Reportage", "Nature"],
+    categories: ["Sport", "Reportage", "Nature"],
     description: "Initiation à l'aviron sur la Seine, au lever du jour.",
-    poster: cheminImage(11)
+    poster: cheminPoster(11)
   },
   {
     fichier: cheminVideo(12),
@@ -179,9 +189,9 @@ const CATALOGUE = [
     acteurs: ["Camille Durand", "Inès Rousseau"],
     date: "2023-12-02",
     duree: "21:15",
-    genres: ["Court-métrage", "Musique", "Drame"],
+    categories: ["Court-métrage", "Musique", "Drame"],
     description: "De la Croix-Rousse aux quais, une nuit à hauteur d'hommes.",
-    poster: cheminImage(12)
+    poster: cheminPoster(12)
   },
   {
     fichier: cheminVideo(13),
@@ -189,9 +199,9 @@ const CATALOGUE = [
     acteurs: ["Nora Petit"],
     date: "2024-01-14",
     duree: "13:40",
-    genres: ["Portrait", "Documentaire", "Cuisine"],
+    categories: ["Portrait", "Documentaire", "Cuisine"],
     description: "Portrait d'un affineur dans les Alpes.",
-    poster: cheminImage(13)
+    poster: cheminPoster(13)
   },
   {
     fichier: cheminVideo(14),
@@ -199,9 +209,9 @@ const CATALOGUE = [
     acteurs: ["Karim Benali", "Hugo Lefèvre"],
     date: "2024-02-25",
     duree: "05:52",
-    genres: ["Sport", "Reportage"],
+    categories: ["Sport", "Reportage"],
     description: "Session de street workout sur les toits de Marseille.",
-    poster: cheminImage(14)
+    poster: cheminPoster(14)
   },
   {
     fichier: cheminVideo(15),
@@ -209,9 +219,9 @@ const CATALOGUE = [
     acteurs: ["Élise Moreau", "Louis Fontaine"],
     date: "2024-03-17",
     duree: "12:08",
-    genres: ["Voyage", "Nature", "Documentaire"],
+    categories: ["Voyage", "Nature", "Documentaire"],
     description: "Randonnée et rencontres sur les sentiers du Morvan.",
-    poster: cheminImage(15)
+    poster: cheminPoster(15)
   },
   {
     fichier: cheminVideo(16),
@@ -219,9 +229,9 @@ const CATALOGUE = [
     acteurs: ["Théo Lambert"],
     date: "2024-04-22",
     duree: "09:59",
-    genres: ["Reportage", "Court-métrage"],
+    categories: ["Reportage", "Court-métrage"],
     description: "Le street art au pied des tours : enquête en images.",
-    poster: cheminImage(16)
+    poster: cheminPoster(16)
   },
   {
     fichier: cheminVideo(17),
@@ -229,9 +239,9 @@ const CATALOGUE = [
     acteurs: ["Camille Durand", "Inès Rousseau"],
     date: "2024-05-30",
     duree: "17:45",
-    genres: ["Nature", "Documentaire"],
+    categories: ["Nature", "Documentaire"],
     description: "Une nuit d'observation avec des astronomes amateurs.",
-    poster: cheminImage(17)
+    poster: cheminPoster(17)
   },
   {
     fichier: cheminVideo(18),
@@ -239,9 +249,9 @@ const CATALOGUE = [
     acteurs: ["Nora Petit"],
     date: "2024-06-21",
     duree: "08:03",
-    genres: ["Cuisine", "Portrait", "Reportage"],
+    categories: ["Cuisine", "Portrait", "Reportage"],
     description: "Dans les coulisses d'une boulangerie artisanale.",
-    poster: cheminImage(18)
+    poster: cheminPoster(18)
   },
   {
     fichier: cheminVideo(19),
@@ -249,9 +259,9 @@ const CATALOGUE = [
     acteurs: ["Karim Benali"],
     date: "2024-07-14",
     duree: "11:11",
-    genres: ["Voyage", "Sport", "Nature"],
+    categories: ["Voyage", "Sport", "Nature"],
     description: "Traversée à la voile vers les îles Chausey.",
-    poster: cheminImage(19)
+    poster: cheminPoster(19)
   },
   {
     fichier: cheminVideo(20),
@@ -259,9 +269,9 @@ const CATALOGUE = [
     acteurs: ["Élise Moreau", "Hugo Lefèvre"],
     date: "2024-08-25",
     duree: "14:55",
-    genres: ["Musique", "Reportage", "Court-métrage"],
+    categories: ["Musique", "Reportage", "Court-métrage"],
     description: "Répétition générale avant le grand concert.",
-    poster: cheminImage(20)
+    poster: cheminPoster(20)
   },
   {
     fichier: cheminVideo(21),
@@ -269,9 +279,9 @@ const CATALOGUE = [
     acteurs: ["Théo Lambert"],
     date: "2024-09-29",
     duree: "10:47",
-    genres: ["Voyage", "Sport", "Nature"],
+    categories: ["Voyage", "Sport", "Nature"],
     description: "Trois jours de marche dans le Jura.",
-    poster: cheminImage(21)
+    poster: cheminPoster(21)
   },
   {
     fichier: cheminVideo(22),
@@ -279,9 +289,9 @@ const CATALOGUE = [
     acteurs: ["Camille Durand", "Karim Benali"],
     date: "2024-11-02",
     duree: "19:22",
-    genres: ["Musique", "Reportage", "Portrait"],
+    categories: ["Musique", "Reportage", "Portrait"],
     description: "Une nuit d'enregistrement avec un groupe émergent.",
-    poster: cheminImage(22)
+    poster: cheminPoster(22)
   },
   {
     fichier: cheminVideo(23),
@@ -289,9 +299,9 @@ const CATALOGUE = [
     acteurs: ["Hugo Lefèvre"],
     date: "2025-01-18",
     duree: "16:36",
-    genres: ["Portrait", "Documentaire", "Drame"],
+    categories: ["Portrait", "Documentaire", "Drame"],
     description: "Portrait d'un artisan horloger et de ses pendules.",
-    poster: cheminImage(23)
+    poster: cheminPoster(23)
   },
   {
     fichier: cheminVideo(24),
@@ -299,9 +309,9 @@ const CATALOGUE = [
     acteurs: ["Inès Rousseau"],
     date: "2025-03-02",
     duree: "13:08",
-    genres: ["Nature", "Documentaire", "Court-métrage"],
+    categories: ["Nature", "Documentaire", "Court-métrage"],
     description: "Le réveil du jardin filmé en time-lapse pendant un mois.",
-    poster: cheminImage(24)
+    poster: cheminPoster(24)
   }
   // >>> Ajoutez vos propres entrées ici, en respectant la même structure. <<<
 ];
