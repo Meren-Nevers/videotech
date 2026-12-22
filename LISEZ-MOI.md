@@ -59,9 +59,42 @@ aucun tri.
 - Sides : `images/sides/image (1).jpg` à `image (3197).jpg`, réservés aux
   décors latéraux gauche et droit. Si vos fichiers portent un « s »
   (`images (1).jpg`), changez `PREFIXE_SIDE` en `"images ("`.
-- `LIMITER_AUX_FICHIERS_DEMO = true` utilise les 44 GIF et 8 sides du ZIP.
-  Passez-le à `false` pour utiliser vos 1553 GIF et 3197 sides. Les 24 fiches
-  de démonstration sont conservées ; les autres métadonnées restent à ajouter.
+- `LIMITER_AUX_FICHIERS_DEMO = true` limite le site aux 24 fiches, 44 GIF et
+  8 sides du ZIP. Passez-le à `false` pour générer les **1553 fiches vidéo**
+  et utiliser vos 1553 GIF et 3197 sides.
+
+## Génération des 1553 fiches et métadonnées
+
+Hors mode démo, `CATALOGUE` contient bien **1553 entrées**, de `videos/1.mp4`
+à `videos/1553.mp4`. Les 24 premières conservent leurs métadonnées de
+démonstration ; les autres reçoivent un titre « Vidéo N » et une catégorie
+provisoire. L'accueil affiche toujours seulement les 50 numéros les plus
+élevés, mais toutes les vidéos sont réparties dans les catégories et peuvent
+être tirées dans la sélection aléatoire.
+
+Pour renseigner les vraies informations, utilisez `METADONNEES_VIDEOS` dans
+`catalogue.js`, indexé par le numéro du fichier :
+
+```js
+const METADONNEES_VIDEOS = {
+  25: {
+    titre: "Mon film",
+    acteurs: ["Acteur 1"],
+    date: "2025-01-01",
+    duree: "12:00",
+    categories: ["Documentaire", "Voyage"],
+    description: "Description du film."
+  },
+  1553: {
+    titre: "Ma dernière vidéo",
+    categories: ["Court-métrage"]
+  }
+};
+```
+
+Ces valeurs remplacent les valeurs automatiques et, pour les 24 premières
+vidéos, les métadonnées de démonstration. Les chemins `fichier` et `poster`
+sont générés automatiquement sauf si vous les remplacez vous-même.
 
 ## Photos et annuaire des acteurs
 
@@ -82,8 +115,10 @@ sur l'annuaire fait défiler la page jusqu'à la section de l'acteur.
 
 - **Accueil** : 8 vidéos uniques aléatoires, puis les 50 numéros de fichiers
   les plus élevés.
-- **Cartes** : vignette vidéo avec poster GIF, aperçu muet au survol et pause
-  avec retour au début au retrait.
+- **Cartes et vignettes du sommaire** : poster GIF et aperçu muet au survol.
+  La lecture démarre au **milieu de la vidéo** (`duration / 2`), après
+  chargement des métadonnées si nécessaire. À la sortie du pointeur : pause et
+  retour au début.
 - **Lightbox** : clic ou Entrée pour lire ; croix, Échap ou clic sur le fond
   pour fermer.
 - **Décoration** : sides latéraux de 360 px sur desktop et 260 px sur tablette,

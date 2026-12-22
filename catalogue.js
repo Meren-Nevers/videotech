@@ -14,8 +14,10 @@
    champ "date" : 1553 est la plus récente et 1 la plus ancienne. Le champ
    "date" reste uniquement une information affichée sur les cartes.
 
-   LIMITER_AUX_FICHIERS_DEMO = true utilise les 44 GIF et 8 sides du ZIP.
-   Passez-le à false pour utiliser vos 1553 GIF et 3197 sides.
+   LIMITER_AUX_FICHIERS_DEMO = true limite le site aux 24 fiches, 44 GIF et
+   8 sides du ZIP. Passez-le à false pour générer les 1553 fiches vidéo et
+   utiliser vos 1553 GIF et 3197 sides. Renseignez les vrais titres, acteurs
+   et catégories dans METADONNEES_VIDEOS, indexé par le numéro du fichier.
 
    CATEGORIES_PAR_PAGE définit le contenu des 10 pages. Une fiche peut avoir
    plusieurs "categories" et apparaître sur plusieurs pages. La comparaison
@@ -73,7 +75,7 @@ const PHOTOS_ACTEURS = {
   "Louis Fontaine": cheminImage(8)
 };
 
-const CATALOGUE = [
+const CATALOGUE_DEMO = [
   {
     fichier: cheminVideo(1),
     titre: "Les Derniers Jours d'été",
@@ -314,5 +316,42 @@ const CATALOGUE = [
     description: "Le réveil du jardin filmé en time-lapse pendant un mois.",
     poster: cheminImage(24)
   }
-  // >>> Ajoutez vos propres entrées ici, en respectant la même structure. <<<
+  // Fin des fiches de démonstration.
 ];
+
+
+/* Métadonnées réelles indexées par le numéro du fichier. Les valeurs fusionnent
+   avec la fiche automatique, puis remplacent les valeurs de démonstration.
+   Exemple : 25: { titre: "Mon film", categories: ["Documentaire", "Voyage"] }. */
+const METADONNEES_VIDEOS = {
+  // 25: {
+  //   titre: "Mon film",
+  //   acteurs: ["Acteur 1"],
+  //   date: "2025-01-01",
+  //   duree: "12:00",
+  //   categories: ["Documentaire"],
+  //   description: "Description du film."
+  // }
+};
+
+const CATALOGUE = Array.from(
+  { length: LIMITER_AUX_FICHIERS_DEMO ? CATALOGUE_DEMO.length : DERNIERE_VIDEO },
+  (_, index) => {
+    const numero = index + 1;
+    const ficheAutomatique = {
+      fichier: cheminVideo(numero),
+      titre: "Vidéo " + numero,
+      acteurs: [],
+      date: "",
+      duree: "—",
+      categories: [CATEGORIES_PAR_PAGE[(numero - 1) % CATEGORIES_PAR_PAGE.length]],
+      description: "Métadonnées à renseigner dans METADONNEES_VIDEOS.",
+      poster: cheminImage(numero)
+    };
+    return {
+      ...ficheAutomatique,
+      ...(CATALOGUE_DEMO[index] || {}),
+      ...(METADONNEES_VIDEOS[numero] || {})
+    };
+  }
+);

@@ -61,6 +61,7 @@ function videosLesPlusRecentes(videos, limite) {
 }
 
 function formaterDate(iso) {
+  if (!iso) return "Date non renseignée";
   const d = new Date(iso + "T00:00:00");
   if (isNaN(d)) return iso;
   return d.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
@@ -180,6 +181,43 @@ function fermerLightbox() {
    Cartes vidéo (commun à toutes les pages)
    -------------------------------------------------------------------------- */
 
+/* Démarre l'aperçu muet au milieu de la vidéo. Si les métadonnées ne sont
+   pas encore chargées, on attend loadedmetadata ; un départ prématuré du
+   pointeur annule cette attente. */
+function installerApercuSurvol(carte, lecteur) {
+  let enAttenteMetadata = null;
+
+  const demarrerAuMilieu = () => {
+    enAttenteMetadata = null;
+    if (Number.isFinite(lecteur.duration) && lecteur.duration > 0) {
+      try {
+        lecteur.currentTime = lecteur.duration / 2;
+      } catch {}
+    }
+    lecteur.play().catch(() => {});
+  };
+
+  carte.addEventListener("mouseenter", () => {
+    if (lecteur.readyState >= 1) {
+      demarrerAuMilieu();
+    } else {
+      enAttenteMetadata = demarrerAuMilieu;
+      lecteur.addEventListener("loadedmetadata", enAttenteMetadata, { once: true });
+    }
+  });
+
+  carte.addEventListener("mouseleave", () => {
+    if (enAttenteMetadata) {
+      lecteur.removeEventListener("loadedmetadata", enAttenteMetadata);
+      enAttenteMetadata = null;
+    }
+    lecteur.pause();
+    try {
+      lecteur.currentTime = 0;
+    } catch {}
+  });
+}
+
 /* Crée la carte HTML d'une vidéo : vignette animée au survol + infos. */
 function creerCarte(video) {
   const carte = document.createElement("article");
@@ -198,7 +236,7 @@ function creerCarte(video) {
 
   const badge = document.createElement("span");
   badge.className = "badge-duree";
-  badge.textContent = video.duree;
+  badge.textContent = video.duree || "—";
 
   vignette.append(lecteur, badge);
 
@@ -225,15 +263,8 @@ function creerCarte(video) {
   }
   carte.append(vignette, infos);
 
-  // Aperçu « extrait au survol » : lecture muette à l'entrée du pointeur,
-  // pause + retour au début à la sortie.
-  carte.addEventListener("mouseenter", () => {
-    lecteur.play().catch(() => {});
-  });
-  carte.addEventListener("mouseleave", () => {
-    lecteur.pause();
-    lecteur.currentTime = 0;
-  });
+  // Aperçu muet depuis le milieu, puis pause et retour au début à la sortie.
+  installerApercuSurvol(carte, lecteur);
 
   // Clic (ou touche Entrée / Espace) = lecture dans la lightbox.
   carte.addEventListener("click", () => ouvrirLightbox(video));
@@ -324,8 +355,9 @@ function creerCarteCategorie(categorie, numero, videos) {
 
     const badge = document.createElement("span");
     badge.className = "badge-duree";
-    badge.textContent = recente.duree;
+    badge.textContent = recente.duree || "—";
     vignette.append(lecteur, badge);
+    installerApercuSurvol(lien, lecteur);
   } else {
     const vide = document.createElement("p");
     vide.className = "message-vide";
