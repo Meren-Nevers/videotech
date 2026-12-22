@@ -18,7 +18,9 @@ for (let i = 1; i <= nombreSides; i++) {
 }
 
 const IMAGES_DECOR = [];
-const nombreImagesDecor = LIMITER_AUX_FICHIERS_DEMO ? NB_IMAGES_DEMO : DERNIERE_IMAGE;
+const nombreImagesDecor = LIMITER_AUX_FICHIERS_DEMO
+  ? Math.min(NB_IMAGES_DEMO, DERNIERE_IMAGE)
+  : DERNIERE_IMAGE;
 for (let i = 1; i <= nombreImagesDecor; i++) {
   IMAGES_DECOR.push(cheminImage(i));
 }

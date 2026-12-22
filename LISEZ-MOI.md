@@ -85,22 +85,23 @@ reste qu'à remplir les champs souhaités directement dans ces blocs :
 - **Les champs vides sont ignorés** : les valeurs automatiques ou de
   démonstration sont alors conservées. Vous pouvez ne remplir que le titre,
   par exemple.
-- Les chemins `fichier` et `poster` sont générés automatiquement.
+- Le chemin `fichier` est généré automatiquement. Le poster GIF est facultatif.
 - L'accueil affiche toujours les 50 numéros les plus élevés ; toutes les
   vidéos restent accessibles dans les catégories et la sélection aléatoire.
 
 ## Ajouter une vidéo — exemple avec la 1554
 
 1. Passez `LIMITER_AUX_FICHIERS_DEMO` à `false` dans `catalogue.js`.
-2. Copiez le fichier dans `videos/1554.mp4` et son image d'attente dans
-   `images/1554.gif`. Le GIF est seulement un secours pendant le chargement de
-   la frame centrale.
-3. Dans `catalogue.js`, incrémenter les deux constantes :
+2. Copiez le fichier dans `videos/1554.mp4`. Le GIF est facultatif.
+3. Dans `catalogue.js`, incrémenter seulement la constante vidéo :
 
    ```js
    const DERNIERE_VIDEO = 1554;
-   const DERNIERE_IMAGE = 1554;
    ```
+
+   Si vous ajoutez aussi `images/1554.gif`, incrémentez également
+   `DERNIERE_IMAGE` à `1554`. Sans GIF, laissez `DERNIERE_IMAGE` à `1553` :
+   le poster de la 1554 sera automatiquement désactivé.
 
 4. Ajoutez le bloc suivant après le bloc `1553` dans `METADONNEES_VIDEOS`,
    puis remplissez-le :
@@ -123,6 +124,36 @@ reste qu'à remplir les champs souhaités directement dans ces blocs :
 Pour ajouter aussi un décor latéral, déposez `images/sides/image (3198).jpg`
 et passez `DERNIERE_SIDE` à `3198`.
 
+## Si vous n’avez pas d’image GIF
+
+**Le GIF n’est pas obligatoire** : la vignette est maintenant la frame centrale
+de la vidéo. Plusieurs cas sont prévus sans demander d’image manquante :
+
+- **Pour une vidéo précise sans GIF**, ajoutez `poster: false` dans son bloc de
+  `METADONNEES_VIDEOS` :
+
+  ```js
+  25: {
+    titre: "Mon film",
+    categories: ["Documentaire"],
+    poster: false
+  },
+  ```
+
+- **Pour ajouter la 1554 sans GIF**, incrémentez seulement `DERNIERE_VIDEO`.
+  Tant que `DERNIERE_IMAGE` reste à `1553`, aucun `images/1554.gif` n’est demandé.
+
+- **Si vous n’avez aucun GIF**, mettez :
+
+  ```js
+  const DERNIERE_IMAGE = 0;
+  ```
+
+  Les vignettes centrales fonctionnent toujours. La bannière et les fonds de
+  sections restent simplement sans image, et l’annuaire affiche les noms sans
+  portraits de démonstration. Vous pouvez toujours renseigner de vraies photos
+  dans `PHOTOS_ACTEURS`.
+
 ## Photos et annuaire des acteurs
 
 La table `PHOTOS_ACTEURS` de `catalogue.js` associe chaque nom à son portrait :
@@ -144,7 +175,7 @@ sur l'annuaire fait défiler la page jusqu'à la section de l'acteur.
   les plus élevés.
 - **Cartes et vignettes du sommaire** : la vignette est la **frame située au
   milieu de la vidéo**, obtenue après `loadedmetadata` en se positionnant à
-  `duration / 2`. Le poster GIF sert uniquement d'image d'attente. Au survol,
+  `duration / 2`. Le poster GIF, facultatif, sert uniquement d'image d'attente. Au survol,
   l'aperçu muet part également du milieu ; à la sortie, pause et retour à cette
   frame centrale.
 - **Lightbox** : clic ou Entrée pour lire ; croix, Échap ou clic sur le fond
