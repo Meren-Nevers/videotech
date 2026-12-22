@@ -12,16 +12,12 @@
 
 // Les GIF illustrent les vidéos et les pages ; les sides décorent les bords.
 const SIDES = [];
-const nombreSides = LIMITER_AUX_FICHIERS_DEMO ? NB_SIDES_DEMO : DERNIERE_SIDE;
-for (let i = 1; i <= nombreSides; i++) {
+for (let i = 1; i <= DERNIERE_SIDE; i++) {
   SIDES.push(cheminSide(i));
 }
 
 const IMAGES_DECOR = [];
-const nombreImagesDecor = LIMITER_AUX_FICHIERS_DEMO
-  ? Math.min(NB_IMAGES_DEMO, DERNIERE_IMAGE)
-  : DERNIERE_IMAGE;
-for (let i = 1; i <= nombreImagesDecor; i++) {
+for (let i = 1; i <= DERNIERE_IMAGE; i++) {
   IMAGES_DECOR.push(cheminImage(i));
 }
 
@@ -472,9 +468,8 @@ function construirePagination(numero) {
    Page Acteurs : annuaire photo, sections et filtres A-Z
    -------------------------------------------------------------------------- */
 
-function urlPhotoActeur(acteur, index) {
-  if (PHOTOS_ACTEURS[acteur]) return PHOTOS_ACTEURS[acteur];
-  return IMAGES_DECOR.length ? IMAGES_DECOR[index % IMAGES_DECOR.length] : "";
+function urlPhotoActeur(acteur) {
+  return PHOTOS_ACTEURS[acteur] || "";
 }
 
 function creerPhotoActeur(acteur, index, classe) {

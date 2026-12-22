@@ -3,71 +3,45 @@
 Site 100 % statique (HTML + CSS + JavaScript vanilla, sans dépendance, sans
 build et sans serveur). Ouvrez `index.html` dans un navigateur (`file://`).
 
+**Aucune vidéo, image ou métadonnée de démonstration n’est incluse.** Ajoutez
+vos propres médias dans les dossiers prévus avant d’utiliser le site.
+
 ## Arborescence
 
 ```
 videotheque/
 ├── index.html            # 8 vidéos aléatoires + 50 vidéos aux numéros max
-├── catalogue.html        # Sommaire cliquable des 10 catégories
+├── catalogue.html        # Sommaire cliquable des catégories
 ├── acteurs.html          # Annuaire photo cliquable + sections + filtres A-Z
 ├── style.css             # Feuille de style unique
-├── catalogue.js          # Catégories, photos acteurs et fiches CATALOGUE
+├── catalogue.js          # Configuration et blocs de métadonnées à remplir
 ├── script.js             # Comportements communs et tris par numéro
 ├── LISEZ-MOI.md
 ├── pages/
 │   ├── page1.html        # Catégorie 1 définie dans CATEGORIES_PAR_PAGE
 │   ├── ...               # page2.html à page10.html
 │   └── page10.html       # Catégorie 10
-├── videos/
-│   └── 1.mp4 … 24.mp4    # Démos ; collection jusqu'à 1553.mp4
+├── videos/               # Vos fichiers 1.mp4, 2.mp4, etc.
 └── images/
-    ├── 1.gif … 44.gif    # Posters et illustrations de démonstration
-    └── sides/
-        └── image (1).jpg … image (8).jpg  # Décors latéraux uniquement
+    ├── 1.gif, 2.gif…     # Posters facultatifs
+    └── sides/            # Décors latéraux facultatifs
 ```
 
-## Catalogue et catégories
+## Préparer votre collection
 
-Le lien **Catalogue** ouvre `catalogue.html` : un sommaire de 10 cartes
-cliquables. Chaque carte présente la catégorie, son nombre de vidéos et la
-vignette de sa vidéo la plus récente.
+1. Placez vos vidéos dans `videos/` sous les noms `1.mp4` à `1553.mp4`.
+2. Si vous avez moins de 1553 vidéos, réglez `DERNIERE_VIDEO` sur le plus grand
+   numéro réellement présent pour éviter les fichiers manquants.
+3. Les posters GIF sont facultatifs. Pour en utiliser, placez-les dans
+   `images/` avec les mêmes numéros et réglez `DERNIERE_IMAGE` en conséquence.
+4. Pour les décors latéraux, placez vos images dans `images/sides/` sous les
+   noms `image (1).jpg`, etc., puis réglez `DERNIERE_SIDE`. Si vos fichiers
+   portent un « s » (`images (1).jpg`), changez `PREFIXE_SIDE` en `"images ("`.
 
-Dans `catalogue.js` :
+## Remplir les métadonnées
 
-1. Modifiez `CATEGORIES_PAR_PAGE` : la première valeur correspond à
-   `pages/page1.html`, la deuxième à `page2.html`, etc.
-2. Sur chaque fiche de `CATALOGUE`, renseignez une ou plusieurs catégories :
-   `categories: ["Documentaire", "Voyage"].` La vidéo apparaît sur les deux
-   pages correspondantes, sans doublon dans une même page.
-3. La casse et les accents sont ignorés lors de la comparaison.
-
-## Récence : numéro du fichier, pas métadonnées
-
-**Le numéro du fichier vidéo détermine toujours la récence : 1553 est la plus
-récente et 1 la plus ancienne.** Les tris de l'accueil et le choix de la
-vignette dans le sommaire utilisent `numeroVideo(video)`, qui lit le nombre
-dans `videos/N.mp4`. Le champ `date` est seulement affiché ; il ne participe à
-aucun tri.
-
-## Vidéos, posters GIF et sides
-
-- Vidéos : `videos/1.mp4` à `videos/1553.mp4`, avec `cheminVideo(n)`.
-- Posters et vignettes : `images/1.gif` à `images/1553.gif`, avec
-  `cheminImage(n)`. Les sides ne remplacent pas ces posters.
-- Les GIF servent aussi à la bannière, aux fonds de sections et aux portraits
-  de démonstration des acteurs.
-- Sides : `images/sides/image (1).jpg` à `image (3197).jpg`, réservés aux
-  décors latéraux gauche et droit. Si vos fichiers portent un « s »
-  (`images (1).jpg`), changez `PREFIXE_SIDE` en `"images ("`.
-- `LIMITER_AUX_FICHIERS_DEMO = true` limite le site aux 24 fiches, 44 GIF et
-  8 sides du ZIP. Passez-le à `false` pour générer les **1553 fiches vidéo**
-  et utiliser vos 1553 GIF et 3197 sides.
-
-## Remplir les métadonnées préremplies
-
-Hors mode démo, `CATALOGUE` contient **1553 entrées**. Dans `catalogue.js`,
-`METADONNEES_VIDEOS` contient déjà les blocs numérotés de **1 à 1553**. Il ne
-reste qu'à remplir les champs souhaités directement dans ces blocs :
+`METADONNEES_VIDEOS`, dans `catalogue.js`, contient déjà les blocs numérotés de
+1 à 1553. Remplissez directement les champs souhaités :
 
 ```js
 25: {
@@ -80,110 +54,93 @@ reste qu'à remplir les champs souhaités directement dans ces blocs :
 },
 ```
 
-- **Aucune catégorie n’est attribuée automatiquement.** Tant que `categories`
-  est vide, la vidéo n’apparaît pas dans le sommaire ni dans les pages de
-  catégories. Elle reste visible sur l’accueil et dans le tirage aléatoire.
-  Renseignez `categories: ["Documentaire"]` pour la classer manuellement.
-- `date` attend le format `AAAA-MM-JJ` et `duree` le format `MM:SS`.
+- `date` attend `AAAA-MM-JJ` et `duree` le format `MM:SS`.
 - `acteurs` et `categories` sont des listes entre crochets.
-- **Les champs vides sont ignorés** : les valeurs automatiques ou de
-  démonstration sont alors conservées. Vous pouvez ne remplir que le titre,
-  par exemple.
-- Le chemin `fichier` est généré automatiquement. Le poster GIF est facultatif.
-- L'accueil affiche toujours les 50 numéros les plus élevés. Les vidéos sans
-  catégorie restent hors des pages thématiques, mais peuvent être tirées dans
-  la sélection aléatoire.
+- **Les champs vides sont ignorés.** Sans titre renseigné, la fiche affiche
+  « Vidéo N ».
+- **Aucune catégorie n’est attribuée automatiquement.** Tant que `categories`
+  est vide, la vidéo n’apparaît pas dans les pages thématiques ; elle reste sur
+  l’accueil et dans le tirage aléatoire.
+- Le chemin `fichier` est généré automatiquement.
+
+## Vignettes et posters facultatifs
+
+La vignette est la **frame située au milieu de la vidéo**, obtenue après
+`loadedmetadata` en se positionnant à `duration / 2`. Un GIF éventuel sert
+seulement d’image d’attente. Au survol, l’aperçu muet part du milieu ; à la
+sortie, pause et retour à cette frame centrale.
+
+- Pour une vidéo sans GIF, ajoutez `poster: false` dans son bloc.
+- Sans aucun GIF, mettez `DERNIERE_IMAGE = 0`. Les vignettes centrales
+  fonctionnent toujours ; la bannière et les fonds restent sans image.
+
+## Récence : numéro du fichier, pas métadonnées
+
+**Le numéro du fichier détermine la récence : 1553 est plus récente que 1.**
+Les tris de l’accueil et le choix des vignettes du sommaire utilisent
+`numeroVideo(video)`, qui lit le nombre dans `videos/N.mp4`. Le champ `date`
+est seulement affiché et ne participe à aucun tri.
+
+## Catalogue et catégories
+
+Le lien **Catalogue** ouvre `catalogue.html` : un sommaire de cartes
+cliquables. Chaque catégorie renseignée présente son nombre de vidéos et la
+vignette de sa vidéo au numéro le plus élevé.
+
+Dans `catalogue.js`, `CATEGORIES_PAR_PAGE` associe les pages aux catégories.
+La première valeur correspond à `pages/page1.html`, la deuxième à `page2.html`,
+etc. La comparaison ignore la casse et les accents.
+
+Pour ajouter une catégorie en fin de liste, par exemple `Animation` :
+
+1. Ajoutez `"Animation"` à `CATEGORIES_PAR_PAGE` : elle devient la page 11.
+2. Copiez `pages/page10.html` vers `pages/page11.html` et remplacez les numéros
+   10 par 11 dans le titre, `data-num` et le titre de secours.
+3. Renseignez `categories: ["Animation"]` sur les vidéos concernées.
+
+La pagination et le sommaire détectent automatiquement la nouvelle page.
 
 ## Ajouter une vidéo — exemple avec la 1554
 
-1. Passez `LIMITER_AUX_FICHIERS_DEMO` à `false` dans `catalogue.js`.
-2. Copiez le fichier dans `videos/1554.mp4`. Le GIF est facultatif.
-3. Dans `catalogue.js`, incrémenter seulement la constante vidéo :
-
-   ```js
-   const DERNIERE_VIDEO = 1554;
-   ```
-
-   Si vous ajoutez aussi `images/1554.gif`, incrémentez également
-   `DERNIERE_IMAGE` à `1554`. Sans GIF, laissez `DERNIERE_IMAGE` à `1553` :
-   le poster de la 1554 sera automatiquement désactivé.
-
-4. Ajoutez le bloc suivant après le bloc `1553` dans `METADONNEES_VIDEOS`,
-   puis remplissez-le :
+1. Copiez `videos/1554.mp4`.
+2. Dans `catalogue.js`, passez `DERNIERE_VIDEO` à `1554`.
+3. Ajoutez un bloc `1554` dans `METADONNEES_VIDEOS` et remplissez-le :
 
    ```js
    1554: {
-     titre: "",
+     titre: "Ma nouvelle vidéo",
      acteurs: [],
      date: "",
      duree: "",
-     categories: [],
+     categories: ["Documentaire"],
      description: ""
    },
    ```
 
-5. Renseignez `titre`, et `categories` seulement si vous voulez classer la
-   vidéo. Aucun fichier HTML n'est à modifier : la 1554 devient automatiquement
-   la plus récente. Sans catégorie, elle reste hors des pages thématiques.
+4. Si vous ajoutez aussi `images/1554.gif`, passez `DERNIERE_IMAGE` à `1554`.
+   Sans GIF, laissez cette constante inchangée ou ajoutez `poster: false`.
 
-Pour ajouter aussi un décor latéral, déposez `images/sides/image (3198).jpg`
-et passez `DERNIERE_SIDE` à `3198`.
+Aucun HTML n’est à modifier. La vidéo 1554 devient automatiquement la plus
+récente et rejoint les catégories choisies. Pour ajouter un side, déposez
+`images/sides/image (3198).jpg` et passez `DERNIERE_SIDE` à `3198`.
 
-## Si vous n’avez pas d’image GIF
+## Photos des acteurs
 
-**Le GIF n’est pas obligatoire** : la vignette est maintenant la frame centrale
-de la vidéo. Plusieurs cas sont prévus sans demander d’image manquante :
-
-- **Pour une vidéo précise sans GIF**, ajoutez `poster: false` dans son bloc de
-  `METADONNEES_VIDEOS` :
-
-  ```js
-  25: {
-    titre: "Mon film",
-    categories: ["Documentaire"],
-    poster: false
-  },
-  ```
-
-- **Pour ajouter la 1554 sans GIF**, incrémentez seulement `DERNIERE_VIDEO`.
-  Tant que `DERNIERE_IMAGE` reste à `1553`, aucun `images/1554.gif` n’est demandé.
-
-- **Si vous n’avez aucun GIF**, mettez :
-
-  ```js
-  const DERNIERE_IMAGE = 0;
-  ```
-
-  Les vignettes centrales fonctionnent toujours. La bannière et les fonds de
-  sections restent simplement sans image, et l’annuaire affiche les noms sans
-  portraits de démonstration. Vous pouvez toujours renseigner de vraies photos
-  dans `PHOTOS_ACTEURS`.
-
-## Photos et annuaire des acteurs
-
-La table `PHOTOS_ACTEURS` de `catalogue.js` associe chaque nom à son portrait :
+Renseignez les vraies photos dans `PHOTOS_ACTEURS` :
 
 ```js
 const PHOTOS_ACTEURS = {
-  "Camille Durand": "images/acteurs/camille.jpg",
-  "Karim Benali": "images/acteurs/karim.jpg"
+  "Nom de l’acteur": "images/acteurs/photo.jpg"
 };
 ```
 
-Remplacez les GIF de démonstration par vos vraies photos. À défaut d'une
-entrée, un GIF est utilisé comme solution de repli. Sur `acteurs.html`, un clic
-sur l'annuaire fait défiler la page jusqu'à la section de l'acteur.
+Sans photo renseignée, l’annuaire affiche le nom et le nombre de vidéos, sans
+image. Un clic fait défiler la page jusqu’à la section de l’acteur.
 
 ## Fonctionnement
 
-- **Accueil** : 8 vidéos uniques aléatoires, puis les 50 numéros de fichiers
-  les plus élevés.
-- **Cartes et vignettes du sommaire** : la vignette est la **frame située au
-  milieu de la vidéo**, obtenue après `loadedmetadata` en se positionnant à
-  `duration / 2`. Le poster GIF, facultatif, sert uniquement d'image d'attente. Au survol,
-  l'aperçu muet part également du milieu ; à la sortie, pause et retour à cette
-  frame centrale.
+- **Accueil** : 8 vidéos uniques aléatoires, puis les 50 numéros les plus élevés.
 - **Lightbox** : clic ou Entrée pour lire ; croix, Échap ou clic sur le fond
   pour fermer.
 - **Décoration** : sides latéraux de 360 px sur desktop et 260 px sur tablette,
-  tirés au hasard à chaque chargement ; masqués sur mobile.
+  tirés au hasard ; masqués sur mobile.
