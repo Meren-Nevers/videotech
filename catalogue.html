@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ma Vidéothèque — Catalogue</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="categories">
+
+  <header class="site-header">
+    <p class="logo">🎬 Ma Vidéothèque</p>
+    <nav class="navigation" aria-label="Navigation principale">
+      <a href="index.html">Accueil</a>
+      <a href="catalogue.html" class="actif" aria-current="page">Catalogue</a>
+      <a href="acteurs.html">Acteurs</a>
+    </nav>
+  </header>
+
+  <main>
+    <section aria-labelledby="titre-catalogue">
+      <h1 id="titre-catalogue">Catalogue par catégorie</h1>
+      <p>Cliquez sur une catégorie pour voir ses vidéos. La vignette présentée est celle de la vidéo au numéro le plus élevé, donc la plus récente.</p>
+    </section>
+
+    <!-- Une carte cliquable par catégorie, générée par script.js -->
+    <div id="grille-categories" class="grille"></div>
+  </main>
+
+  <footer class="site-footer">
+    <p>Vidéothèque locale — fonctionne hors ligne, sans serveur, en ouvrant simplement index.html (file://).</p>
+  </footer>
+
+  <script src="catalogue.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

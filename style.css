@@ -1,0 +1,572 @@
+/* ==========================================================================
+   style.css — Feuille de style unique de la vidéothèque
+   Design sombre « cinéma », accent ambre, grille responsive.
+   ========================================================================== */
+
+:root {
+  --fond: #0b0d12;
+  --fond-carte: #151923;
+  --fond-section: #11141c;
+  --bordure: #262c3a;
+  --texte: #e8eaf0;
+  --texte-doux: #9aa3b5;
+  --accent: #ffb020;
+  --accent-fonce: #1a1405;
+  --rayon: 14px;
+  --ombre: 0 10px 30px rgba(0, 0, 0, 0.45);
+  --largeur-contenu: 1280px;
+}
+
+/* ---------- Base ---------- */
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--fond);
+  color: var(--texte);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.5;
+}
+
+body.sans-defilement {
+  overflow: hidden;
+}
+
+h1, h2, h3 {
+  line-height: 1.2;
+}
+
+main {
+  max-width: var(--largeur-contenu);
+  margin: 0 auto;
+  padding: 1.5rem 1.25rem 3rem;
+  position: relative;
+  z-index: 1;
+}
+
+section {
+  margin-bottom: 2.5rem;
+}
+
+a {
+  color: var(--accent);
+}
+
+/* ---------- En-tête et navigation ---------- */
+
+.site-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  padding: 0.9rem 1.5rem;
+  background: rgba(21, 25, 35, 0.95);
+  border-bottom: 1px solid var(--bordure);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  backdrop-filter: blur(6px);
+}
+
+.logo {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.navigation {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.navigation a {
+  color: var(--texte-doux);
+  text-decoration: none;
+  padding: 0.35rem 0.8rem;
+  border-radius: 999px;
+  font-size: 0.95rem;
+}
+
+.navigation a:hover {
+  color: var(--texte);
+  background: var(--bordure);
+}
+
+.navigation a.actif {
+  color: var(--accent-fonce);
+  background: var(--accent);
+  font-weight: 600;
+}
+
+/* ---------- Bannière d'accueil (image aléatoire posée en JS) ---------- */
+
+.banniere {
+  min-height: 300px;
+  display: flex;
+  align-items: flex-end;
+  background-color: var(--fond-section);
+  background-size: cover;
+  background-position: center;
+  border-bottom: 1px solid var(--bordure);
+  position: relative;
+}
+
+.banniere::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(11, 13, 18, 0.25), rgba(11, 13, 18, 0.92));
+}
+
+.banniere-texte {
+  position: relative;
+  max-width: var(--largeur-contenu);
+  margin: 0 auto;
+  padding: 2.5rem 1.25rem;
+  width: 100%;
+}
+
+.banniere-texte h1 {
+  margin: 0 0 0.4rem;
+  font-size: clamp(1.8rem, 4vw, 2.8rem);
+}
+
+.banniere-texte p {
+  margin: 0;
+  color: var(--texte-doux);
+  max-width: 60ch;
+}
+
+/* ---------- Grille de cartes ---------- */
+
+.grille {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 1.25rem;
+}
+
+.carte {
+  background: var(--fond-carte);
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+  overflow: hidden;
+  box-shadow: var(--ombre);
+  cursor: pointer;
+  transition: transform 0.18s ease, border-color 0.18s ease;
+}
+
+.carte:hover,
+.carte:focus-visible {
+  transform: translateY(-4px);
+  border-color: var(--accent);
+  outline: none;
+}
+
+.vignette {
+  position: relative;
+  background: #000;
+}
+
+.vignette video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+.badge-duree {
+  position: absolute;
+  right: 0.5rem;
+  bottom: 0.5rem;
+  background: rgba(0, 0, 0, 0.75);
+  color: #fff;
+  font-size: 0.75rem;
+  padding: 0.1rem 0.45rem;
+  border-radius: 6px;
+  pointer-events: none;
+}
+
+.carte-infos {
+  padding: 0.8rem 1rem 1rem;
+}
+
+.carte-infos h3 {
+  margin: 0 0 0.35rem;
+  font-size: 1.05rem;
+}
+
+.carte-meta {
+  margin: 0 0 0.25rem;
+  color: var(--texte-doux);
+  font-size: 0.85rem;
+}
+
+.carte-acteurs {
+  margin: 0 0 0.25rem;
+  color: var(--accent);
+  font-size: 0.85rem;
+}
+
+.carte-categories {
+  margin: 0;
+  color: var(--texte-doux);
+  font-size: 0.8rem;
+}
+
+.message-vide {
+  color: var(--texte-doux);
+  font-style: italic;
+}
+
+/* ---------- Décoration latérale aléatoire (images/sides/) ---------- */
+
+.decor-cote {
+  position: fixed;
+  top: 0;
+  height: 100vh;
+  width: 360px;
+  object-fit: cover;
+  opacity: 0.35;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.decor-gauche {
+  left: 0;
+  -webkit-mask-image: linear-gradient(90deg, #000, transparent);
+  mask-image: linear-gradient(90deg, #000, transparent);
+}
+
+.decor-droite {
+  right: 0;
+  -webkit-mask-image: linear-gradient(-90deg, #000, transparent);
+  mask-image: linear-gradient(-90deg, #000, transparent);
+}
+
+/* ---------- Sommaire des catégories ---------- */
+
+.categorie-carte {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
+.categorie-titre {
+  margin: 0 0 0.35rem;
+  font-size: 1.15rem;
+}
+
+.categorie-derniere {
+  margin: 0;
+  color: var(--texte-doux);
+  font-size: 0.85rem;
+}
+
+.categorie-carte .message-vide {
+  margin: 0;
+  padding: 3rem 1rem;
+  text-align: center;
+}
+
+/* ---------- Pagination ---------- */
+
+.pagination {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 2rem;
+}
+
+.page-lien {
+  display: inline-block;
+  min-width: 2.2rem;
+  text-align: center;
+  padding: 0.4rem 0.7rem;
+  border-radius: 8px;
+  border: 1px solid var(--bordure);
+  background: var(--fond-carte);
+  color: var(--texte-doux);
+  text-decoration: none;
+  font-size: 0.9rem;
+}
+
+a.page-lien:hover {
+  border-color: var(--accent);
+  color: var(--texte);
+}
+
+.page-lien.actif {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-fonce);
+  font-weight: 700;
+}
+
+.page-lien.desactive {
+  opacity: 0.35;
+}
+
+/* ---------- Page Acteurs ---------- */
+
+.annuaire-acteurs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: 1rem;
+  margin: 0 0 1.5rem;
+}
+
+.annuaire-acteur {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.75rem;
+  background: var(--fond-carte);
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+  color: var(--texte);
+  text-decoration: none;
+  box-shadow: var(--ombre);
+  transition: transform 0.18s ease, border-color 0.18s ease;
+}
+
+.annuaire-acteur:hover,
+.annuaire-acteur.actif {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+}
+
+.annuaire-photo,
+.acteur-photo {
+  width: 96px;
+  height: 128px;
+  flex: 0 0 96px;
+  border-radius: 8px;
+  object-fit: cover;
+  border: 2px solid var(--bordure);
+  background: var(--fond-section);
+}
+
+.acteur-photo {
+  border-color: var(--accent);
+}
+
+.annuaire-nom {
+  flex: 1;
+  font-weight: 600;
+}
+
+.annuaire-compteur {
+  color: var(--texte-doux);
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+.filtres-lettres {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin: 0 0 2rem;
+  padding: 0.8rem;
+  background: var(--fond-section);
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+  position: sticky;
+  top: 64px;
+  z-index: 5;
+}
+
+.lettre {
+  min-width: 2.3rem;
+  padding: 0.35rem 0.6rem;
+  border-radius: 8px;
+  border: 1px solid var(--bordure);
+  background: var(--fond-carte);
+  color: var(--texte);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.lettre:hover {
+  border-color: var(--accent);
+}
+
+.lettre.actif {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-fonce);
+}
+
+.acteur-section {
+  position: relative;
+  background: var(--fond-section);
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+  padding: 1.25rem;
+  margin-bottom: 2rem;
+  overflow: hidden;
+  scroll-margin-top: 130px;
+}
+
+/* Image de fond différente par section (variable --img-fond posée en JS). */
+.acteur-section::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: var(--img-fond);
+  background-size: cover;
+  background-position: center;
+  opacity: 0.07;
+  pointer-events: none;
+}
+
+.acteur-section > * {
+  position: relative;
+}
+
+.acteur-section h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0 0 1rem;
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid var(--bordure);
+}
+
+.compteur {
+  font-size: 0.85rem;
+  font-weight: 400;
+  color: var(--texte-doux);
+}
+
+/* ---------- Lightbox ---------- */
+
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgba(0, 0, 0, 0.88);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+}
+
+.lightbox[hidden] {
+  display: none;
+}
+
+.lightbox-contenu {
+  margin: 0;
+  max-width: min(960px, 94vw);
+  width: 100%;
+}
+
+.lightbox-contenu video {
+  width: 100%;
+  max-height: 68vh;
+  background: #000;
+  border-radius: var(--rayon);
+  box-shadow: var(--ombre);
+}
+
+.lightbox-contenu figcaption {
+  padding: 0.9rem 0.2rem;
+}
+
+.lightbox-titre {
+  margin: 0 0 0.3rem;
+  font-size: 1.3rem;
+}
+
+.lightbox-meta {
+  margin: 0 0 0.3rem;
+  color: var(--accent);
+  font-size: 0.9rem;
+}
+
+.lightbox-description {
+  margin: 0;
+  color: var(--texte-doux);
+}
+
+.lightbox-fermer {
+  position: absolute;
+  top: 1rem;
+  right: 1.2rem;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 50%;
+  border: 1px solid var(--bordure);
+  background: var(--fond-carte);
+  color: var(--texte);
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.lightbox-fermer:hover {
+  background: var(--accent);
+  color: var(--accent-fonce);
+}
+
+/* ---------- Pied de page ---------- */
+
+.site-footer {
+  border-top: 1px solid var(--bordure);
+  padding: 1.2rem 1.5rem;
+  text-align: center;
+  color: var(--texte-doux);
+  font-size: 0.85rem;
+  position: relative;
+  z-index: 1;
+}
+
+/* ---------- Responsive ---------- */
+
+/* Tablettes : 2 colonnes */
+@media (max-width: 900px) {
+  .grille {
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  }
+
+  .decor-cote {
+    width: 260px;
+  }
+}
+
+/* Mobiles : 1 à 2 colonnes, décoration latérale masquée */
+@media (max-width: 600px) {
+  .grille {
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 0.8rem;
+  }
+
+  .decor-cote {
+    display: none;
+  }
+
+  .banniere {
+    min-height: 220px;
+  }
+
+  .filtres-lettres {
+    top: 56px;
+  }
+
+  .carte-infos {
+    padding: 0.6rem 0.7rem 0.8rem;
+  }
+
+  .carte-infos h3 {
+    font-size: 0.95rem;
+  }
+}
