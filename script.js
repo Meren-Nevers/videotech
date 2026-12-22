@@ -181,6 +181,27 @@ function fermerLightbox() {
    Cartes vidéo (commun à toutes les pages)
    -------------------------------------------------------------------------- */
 
+function positionnerAuMilieu(lecteur) {
+  if (!Number.isFinite(lecteur.duration) || lecteur.duration <= 0) return;
+  try {
+    lecteur.currentTime = lecteur.duration / 2;
+  } catch {}
+}
+
+/* Affiche la frame centrale comme vignette. Le poster GIF reste visible
+   pendant le chargement des métadonnées et le positionnement dans la vidéo. */
+function installerVignetteMilieu(lecteur) {
+  const positionner = () => {
+    lecteur.pause();
+    positionnerAuMilieu(lecteur);
+  };
+  if (lecteur.readyState >= 1) {
+    positionner();
+  } else {
+    lecteur.addEventListener("loadedmetadata", positionner, { once: true });
+  }
+}
+
 /* Démarre l'aperçu muet au milieu de la vidéo. Si les métadonnées ne sont
    pas encore chargées, on attend loadedmetadata ; un départ prématuré du
    pointeur annule cette attente. */
@@ -189,11 +210,7 @@ function installerApercuSurvol(carte, lecteur) {
 
   const demarrerAuMilieu = () => {
     enAttenteMetadata = null;
-    if (Number.isFinite(lecteur.duration) && lecteur.duration > 0) {
-      try {
-        lecteur.currentTime = lecteur.duration / 2;
-      } catch {}
-    }
+    positionnerAuMilieu(lecteur);
     lecteur.play().catch(() => {});
   };
 
@@ -212,9 +229,7 @@ function installerApercuSurvol(carte, lecteur) {
       enAttenteMetadata = null;
     }
     lecteur.pause();
-    try {
-      lecteur.currentTime = 0;
-    } catch {}
+    positionnerAuMilieu(lecteur);
   });
 }
 
@@ -230,9 +245,10 @@ function creerCarte(video) {
   const lecteur = document.createElement("video");
   lecteur.muted = true;       // indispensable pour la lecture auto au survol
   lecteur.playsInline = true;
-  lecteur.preload = "metadata"; // la frame affichée sert de vignette
+  lecteur.preload = "metadata"; // le poster GIF attend la frame centrale
   lecteur.src = video.fichier;
   if (video.poster) lecteur.poster = video.poster;
+  installerVignetteMilieu(lecteur);
 
   const badge = document.createElement("span");
   badge.className = "badge-duree";
@@ -263,7 +279,7 @@ function creerCarte(video) {
   }
   carte.append(vignette, infos);
 
-  // Aperçu muet depuis le milieu, puis pause et retour au début à la sortie.
+  // Aperçu depuis le milieu, puis pause et retour à la frame centrale.
   installerApercuSurvol(carte, lecteur);
 
   // Clic (ou touche Entrée / Espace) = lecture dans la lightbox.
@@ -352,6 +368,7 @@ function creerCarteCategorie(categorie, numero, videos) {
     lecteur.preload = "metadata";
     lecteur.src = recente.fichier;
     if (recente.poster) lecteur.poster = recente.poster;
+    installerVignetteMilieu(lecteur);
 
     const badge = document.createElement("span");
     badge.className = "badge-duree";

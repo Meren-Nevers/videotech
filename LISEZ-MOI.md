@@ -63,38 +63,65 @@ aucun tri.
   8 sides du ZIP. Passez-le à `false` pour générer les **1553 fiches vidéo**
   et utiliser vos 1553 GIF et 3197 sides.
 
-## Génération des 1553 fiches et métadonnées
+## Remplir les métadonnées préremplies
 
-Hors mode démo, `CATALOGUE` contient bien **1553 entrées**, de `videos/1.mp4`
-à `videos/1553.mp4`. Les 24 premières conservent leurs métadonnées de
-démonstration ; les autres reçoivent un titre « Vidéo N » et une catégorie
-provisoire. L'accueil affiche toujours seulement les 50 numéros les plus
-élevés, mais toutes les vidéos sont réparties dans les catégories et peuvent
-être tirées dans la sélection aléatoire.
-
-Pour renseigner les vraies informations, utilisez `METADONNEES_VIDEOS` dans
-`catalogue.js`, indexé par le numéro du fichier :
+Hors mode démo, `CATALOGUE` contient **1553 entrées**. Dans `catalogue.js`,
+`METADONNEES_VIDEOS` contient déjà les blocs numérotés de **1 à 1553**. Il ne
+reste qu'à remplir les champs souhaités directement dans ces blocs :
 
 ```js
-const METADONNEES_VIDEOS = {
-  25: {
-    titre: "Mon film",
-    acteurs: ["Acteur 1"],
-    date: "2025-01-01",
-    duree: "12:00",
-    categories: ["Documentaire", "Voyage"],
-    description: "Description du film."
-  },
-  1553: {
-    titre: "Ma dernière vidéo",
-    categories: ["Court-métrage"]
-  }
-};
+25: {
+  titre: "Mon film",
+  acteurs: ["Acteur 1", "Actrice 2"],
+  date: "2025-01-01",
+  duree: "12:00",
+  categories: ["Documentaire", "Voyage"],
+  description: "Description du film."
+},
 ```
 
-Ces valeurs remplacent les valeurs automatiques et, pour les 24 premières
-vidéos, les métadonnées de démonstration. Les chemins `fichier` et `poster`
-sont générés automatiquement sauf si vous les remplacez vous-même.
+- `date` attend le format `AAAA-MM-JJ` et `duree` le format `MM:SS`.
+- `acteurs` et `categories` sont des listes entre crochets.
+- **Les champs vides sont ignorés** : les valeurs automatiques ou de
+  démonstration sont alors conservées. Vous pouvez ne remplir que le titre,
+  par exemple.
+- Les chemins `fichier` et `poster` sont générés automatiquement.
+- L'accueil affiche toujours les 50 numéros les plus élevés ; toutes les
+  vidéos restent accessibles dans les catégories et la sélection aléatoire.
+
+## Ajouter une vidéo — exemple avec la 1554
+
+1. Passez `LIMITER_AUX_FICHIERS_DEMO` à `false` dans `catalogue.js`.
+2. Copiez le fichier dans `videos/1554.mp4` et son image d'attente dans
+   `images/1554.gif`. Le GIF est seulement un secours pendant le chargement de
+   la frame centrale.
+3. Dans `catalogue.js`, incrémenter les deux constantes :
+
+   ```js
+   const DERNIERE_VIDEO = 1554;
+   const DERNIERE_IMAGE = 1554;
+   ```
+
+4. Ajoutez le bloc suivant après le bloc `1553` dans `METADONNEES_VIDEOS`,
+   puis remplissez-le :
+
+   ```js
+   1554: {
+     titre: "",
+     acteurs: [],
+     date: "",
+     duree: "",
+     categories: [],
+     description: ""
+   },
+   ```
+
+5. Renseignez au minimum `titre` et `categories`. Aucun fichier HTML n'est à
+   modifier : la vidéo 1554 devient automatiquement la plus récente et rejoint
+   la ou les catégories choisies.
+
+Pour ajouter aussi un décor latéral, déposez `images/sides/image (3198).jpg`
+et passez `DERNIERE_SIDE` à `3198`.
 
 ## Photos et annuaire des acteurs
 
@@ -115,10 +142,11 @@ sur l'annuaire fait défiler la page jusqu'à la section de l'acteur.
 
 - **Accueil** : 8 vidéos uniques aléatoires, puis les 50 numéros de fichiers
   les plus élevés.
-- **Cartes et vignettes du sommaire** : poster GIF et aperçu muet au survol.
-  La lecture démarre au **milieu de la vidéo** (`duration / 2`), après
-  chargement des métadonnées si nécessaire. À la sortie du pointeur : pause et
-  retour au début.
+- **Cartes et vignettes du sommaire** : la vignette est la **frame située au
+  milieu de la vidéo**, obtenue après `loadedmetadata` en se positionnant à
+  `duration / 2`. Le poster GIF sert uniquement d'image d'attente. Au survol,
+  l'aperçu muet part également du milieu ; à la sortie, pause et retour à cette
+  frame centrale.
 - **Lightbox** : clic ou Entrée pour lire ; croix, Échap ou clic sur le fond
   pour fermer.
 - **Décoration** : sides latéraux de 360 px sur desktop et 260 px sur tablette,
