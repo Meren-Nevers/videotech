@@ -12779,7 +12779,7 @@ const CATALOGUE = Array.from(
       acteurs: [],
       date: "",
       duree: "—",
-      categories: [CATEGORIES_PAR_PAGE[(numero - 1) % CATEGORIES_PAR_PAGE.length]],
+      categories: [],
       description: "Métadonnées à renseigner dans METADONNEES_VIDEOS.",
       poster: cheminImageSiDisponible(numero)
     };

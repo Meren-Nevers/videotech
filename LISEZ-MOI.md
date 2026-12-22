@@ -80,14 +80,19 @@ reste qu'à remplir les champs souhaités directement dans ces blocs :
 },
 ```
 
+- **Aucune catégorie n’est attribuée automatiquement.** Tant que `categories`
+  est vide, la vidéo n’apparaît pas dans le sommaire ni dans les pages de
+  catégories. Elle reste visible sur l’accueil et dans le tirage aléatoire.
+  Renseignez `categories: ["Documentaire"]` pour la classer manuellement.
 - `date` attend le format `AAAA-MM-JJ` et `duree` le format `MM:SS`.
 - `acteurs` et `categories` sont des listes entre crochets.
 - **Les champs vides sont ignorés** : les valeurs automatiques ou de
   démonstration sont alors conservées. Vous pouvez ne remplir que le titre,
   par exemple.
 - Le chemin `fichier` est généré automatiquement. Le poster GIF est facultatif.
-- L'accueil affiche toujours les 50 numéros les plus élevés ; toutes les
-  vidéos restent accessibles dans les catégories et la sélection aléatoire.
+- L'accueil affiche toujours les 50 numéros les plus élevés. Les vidéos sans
+  catégorie restent hors des pages thématiques, mais peuvent être tirées dans
+  la sélection aléatoire.
 
 ## Ajouter une vidéo — exemple avec la 1554
 
@@ -117,9 +122,9 @@ reste qu'à remplir les champs souhaités directement dans ces blocs :
    },
    ```
 
-5. Renseignez au minimum `titre` et `categories`. Aucun fichier HTML n'est à
-   modifier : la vidéo 1554 devient automatiquement la plus récente et rejoint
-   la ou les catégories choisies.
+5. Renseignez `titre`, et `categories` seulement si vous voulez classer la
+   vidéo. Aucun fichier HTML n'est à modifier : la 1554 devient automatiquement
+   la plus récente. Sans catégorie, elle reste hors des pages thématiques.
 
 Pour ajouter aussi un décor latéral, déposez `images/sides/image (3198).jpg`
 et passez `DERNIERE_SIDE` à `3198`.
