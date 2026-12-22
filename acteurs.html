@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ma Vidéothèque — Acteurs</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="acteurs">
+
+  <header class="site-header">
+    <p class="logo">🎬 Ma Vidéothèque</p>
+    <nav class="navigation" aria-label="Navigation principale">
+      <a href="index.html">Accueil</a>
+      <a href="pages/page1.html">Catalogue</a>
+      <a href="acteurs.html" class="actif" aria-current="page">Acteurs</a>
+    </nav>
+  </header>
+
+  <main>
+    <section aria-labelledby="titre-acteurs">
+      <h1 id="titre-acteurs">Vidéos par acteur</h1>
+      <p>Les acteurs sont classés par nombre de vidéos décroissant. Cliquez sur une lettre pour accéder directement à un acteur, sans rechargement.</p>
+    </section>
+
+    <!-- Barre de filtres A-Z générée par script.js -->
+    <nav id="filtres-lettres" class="filtres-lettres" aria-label="Accès rapide par lettre"></nav>
+
+    <!-- Sections par acteur générées par script.js -->
+    <div id="liste-acteurs"></div>
+  </main>
+
+  <footer class="site-footer">
+    <p>Vidéothèque locale — fonctionne hors ligne, sans serveur, en ouvrant simplement index.html (file://).</p>
+  </footer>
+
+  <script src="catalogue.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

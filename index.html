@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ma Vidéothèque — Accueil</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="accueil">
+
+  <header class="site-header">
+    <p class="logo">🎬 Ma Vidéothèque</p>
+    <nav class="navigation" aria-label="Navigation principale">
+      <a href="index.html" class="actif" aria-current="page">Accueil</a>
+      <a href="pages/page1.html">Catalogue</a>
+      <a href="acteurs.html">Acteurs</a>
+    </nav>
+  </header>
+
+  <!-- Image de fond tirée au hasard parmi images/img1.png à img44.png (script.js) -->
+  <div id="banniere" class="banniere">
+    <div class="banniere-texte">
+      <h1>Ma Vidéothèque</h1>
+      <p>Mes films, reportages et souvenirs, réunis au même endroit. Survolez une vignette pour un aperçu, cliquez pour lire la vidéo.</p>
+    </div>
+  </div>
+
+  <main>
+    <section aria-labelledby="titre-recents">
+      <h2 id="titre-recents">Les 50 dernières vidéos</h2>
+      <!-- Grille générée par script.js : 50 vidéos les plus récentes (tri date décroissante) -->
+      <div id="grille-accueil"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>Vidéothèque locale — fonctionne hors ligne, sans serveur, en ouvrant simplement index.html (file://).</p>
+  </footer>
+
+  <script src="catalogue.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

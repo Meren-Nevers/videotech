@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- <base href="../"> : tous les chemins (CSS, JS, videos/, images/) restent
+       relatifs à la RACINE du site, y compris depuis ce sous-dossier pages/. -->
+  <base href="../">
+  <title>Ma Vidéothèque — Catalogue page 2</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="catalogue" data-num="2">
+
+  <header class="site-header">
+    <p class="logo">🎬 Ma Vidéothèque</p>
+    <nav class="navigation" aria-label="Navigation principale">
+      <a href="index.html">Accueil</a>
+      <a href="pages/page1.html" class="actif" aria-current="page">Catalogue</a>
+      <a href="acteurs.html">Acteurs</a>
+    </nav>
+  </header>
+
+  <main>
+    <section aria-labelledby="titre-page">
+      <h1 id="titre-page">Catalogue — page 2</h1>
+      <!-- Tranche de vidéos générée par script.js selon le champ "page"
+           du catalogue (ou un découpage uniforme automatique) -->
+      <div id="grille-page"></div>
+    </section>
+
+    <!-- Navigation « Précédent / 1 2 ... 10 / Suivant » générée par script.js -->
+    <nav id="pagination" class="pagination" aria-label="Pages du catalogue"></nav>
+  </main>
+
+  <footer class="site-footer">
+    <p>Vidéothèque locale — fonctionne hors ligne, sans serveur, en ouvrant simplement index.html (file://).</p>
+  </footer>
+
+  <script src="catalogue.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
