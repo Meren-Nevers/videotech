@@ -17,7 +17,7 @@
     </nav>
   </header>
 
-  <!-- Image de fond tirée au hasard parmi images/img1.png à img44.png (script.js) -->
+  <!-- Image de fond tirée au hasard parmi les images configurées dans catalogue.js -->
   <div id="banniere" class="banniere">
     <div class="banniere-texte">
       <h1>Ma Vidéothèque</h1>
@@ -26,6 +26,12 @@
   </div>
 
   <main>
+    <section aria-labelledby="titre-aleatoires">
+      <h2 id="titre-aleatoires">6 vidéos au hasard</h2>
+      <p>Une sélection différente à chaque chargement, parmi toutes les vidéos du catalogue.</p>
+      <div id="grille-aleatoires"></div>
+    </section>
+
     <section aria-labelledby="titre-recents">
       <h2 id="titre-recents">Les 50 dernières vidéos</h2>
       <!-- Grille générée par script.js : 50 vidéos les plus récentes (tri date décroissante) -->

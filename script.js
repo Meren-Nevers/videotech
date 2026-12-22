@@ -10,30 +10,26 @@
    CONFIGURATION À PERSONNALISER
    -------------------------------------------------------------------------- */
 
-// Images décoratives affichées sur les bords de la page, tirées au hasard
-// à chaque chargement (un côté gauche et un côté droit).
-// >>> COMPLÉTEZ CETTE LISTE avec vos vrais fichiers du dossier images/sides/ <<<
-// >>> (supprimez les entrées qui ne correspondent à aucun fichier chez vous) <<<
-const SIDES = [
-  "images/sides/side1.png",
-  "images/sides/side2.png",
-  "images/sides/side3.png",
-  "images/sides/side4.png",
-  "images/sides/side5.png",
-  "images/sides/side6.png",
-  "images/sides/side7.png",
-  "images/sides/side8.png"
-];
+// Chemins générés automatiquement selon la nomenclature de catalogue.js.
+// En mode démo, seules les images réellement fournies sont utilisées.
+const NB_IMAGES_DEMO = 44;
+const NB_SIDES_DEMO = 8;
 
-// Images d'illustration : bannière d'accueil (aléatoire) et fonds des
-// sections de la page Acteurs (une image différente par section).
-const IMAGES_DECOR = [];
-for (let i = 1; i <= 44; i++) {
-  IMAGES_DECOR.push("images/img" + i + ".png");
+const SIDES = [];
+const nombreSides = LIMITER_AUX_FICHIERS_DEMO ? NB_SIDES_DEMO : DERNIERE_SIDE;
+for (let i = 1; i <= nombreSides; i++) {
+  SIDES.push(cheminSide(i));
 }
 
-const NB_PAGES = 10;       // Nombre de pages de catalogue
-const LIMITE_ACCUEIL = 50; // Nombre maximum de vidéos sur l'accueil
+const IMAGES_DECOR = [];
+const nombreImagesDecor = LIMITER_AUX_FICHIERS_DEMO ? NB_IMAGES_DEMO : DERNIERE_IMAGE;
+for (let i = 1; i <= nombreImagesDecor; i++) {
+  IMAGES_DECOR.push(cheminImage(i));
+}
+
+const NB_PAGES = GENRES_PAR_PAGE.length;
+const LIMITE_ACCUEIL = 50; // Nombre maximum de vidéos dans les nouveautés
+const NB_ALEATOIRES = 6;   // Nombre de vidéos dans la sélection d'accueil
 
 /* --------------------------------------------------------------------------
    Petits utilitaires
@@ -42,6 +38,16 @@ const LIMITE_ACCUEIL = 50; // Nombre maximum de vidéos sur l'accueil
 /* Tire un élément au hasard dans un tableau. */
 function hasard(tableau) {
   return tableau[Math.floor(Math.random() * tableau.length)];
+}
+
+/* Renvoie un échantillon sans doublon, dans un ordre aléatoire. */
+function selectionAleatoire(videos, nombre) {
+  const copie = [...videos];
+  for (let i = copie.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copie[i], copie[j]] = [copie[j], copie[i]];
+  }
+  return copie.slice(0, Math.max(0, nombre));
 }
 
 /* Formate une date ISO (AAAA-MM-JJ) en date française lisible. */
@@ -65,24 +71,15 @@ function slugifier(texte) {
    Logique de rangement du catalogue (pure, testable sans navigateur)
    -------------------------------------------------------------------------- */
 
-/* Répartit les vidéos sur NB_PAGES pages.
-   Si TOUTES les entrées ont un champ `page` valide (1..NB_PAGES), il est
-   utilisé ; sinon on découpe uniformément dans l'ordre du catalogue. */
+/* Répartit les vidéos selon GENRES_PAR_PAGE. Une vidéo multi-genres
+   apparaît une fois sur chaque page correspondant à l'un de ses genres. */
 function repartitionParPage(videos) {
-  const pages = Array.from({ length: NB_PAGES }, () => []);
-  if (!videos.length) return pages;
-
-  const manuel = videos.every(
-    (v) => Number.isInteger(v.page) && v.page >= 1 && v.page <= NB_PAGES
-  );
-
-  videos.forEach((v, i) => {
-    const index = manuel
-      ? v.page - 1
-      : Math.min(NB_PAGES - 1, Math.floor((i * NB_PAGES) / videos.length));
-    pages[index].push(v);
+  return GENRES_PAR_PAGE.map((genre) => {
+    const genreRecherche = slugifier(genre);
+    return videos.filter((video) =>
+      (video.genres || []).some((g) => slugifier(g) === genreRecherche)
+    );
   });
-  return pages;
 }
 
 /* Regroupe les vidéos par acteur.
@@ -211,6 +208,12 @@ function creerCarte(video) {
   acteurs.textContent = (video.acteurs || []).join(", ");
 
   infos.append(titre, meta, acteurs);
+  if (video.genres && video.genres.length) {
+    const genres = document.createElement("p");
+    genres.className = "carte-genres";
+    genres.textContent = video.genres.join(" · ");
+    infos.appendChild(genres);
+  }
   carte.append(vignette, infos);
 
   // Aperçu « extrait au survol » : lecture muette à l'entrée du pointeur,
@@ -269,7 +272,7 @@ function decorerCotes() {
 }
 
 /* --------------------------------------------------------------------------
-   Page d'accueil : bannière aléatoire + 50 vidéos les plus récentes
+   Page d'accueil : bannière, 6 vidéos aléatoires + 50 vidéos récentes
    -------------------------------------------------------------------------- */
 
 function initialiserAccueil() {
@@ -277,6 +280,11 @@ function initialiserAccueil() {
   if (banniere && IMAGES_DECOR.length) {
     banniere.style.backgroundImage = "url('" + hasard(IMAGES_DECOR) + "')";
   }
+  afficherGrille(
+    document.getElementById("grille-aleatoires"),
+    selectionAleatoire(CATALOGUE, NB_ALEATOIRES)
+  );
+
   // Tri par date décroissante (les dates ISO se comparent comme des chaînes),
   // puis on ne garde que les LIMITE_ACCUEIL plus récentes.
   const recentes = [...CATALOGUE]
@@ -294,8 +302,10 @@ function initialiserPageCatalogue() {
   const pages = repartitionParPage(CATALOGUE);
   const videos = pages[numero - 1] || [];
 
+  const genre = GENRES_PAR_PAGE[numero - 1] || "Genre inconnu";
   const titre = document.getElementById("titre-page");
-  if (titre) titre.textContent = "Catalogue — page " + numero;
+  if (titre) titre.textContent = genre + " — page " + numero + " sur " + NB_PAGES;
+  document.title = "Ma Vidéothèque — " + genre;
 
   afficherGrille(document.getElementById("grille-page"), videos);
   construirePagination(numero);
@@ -327,9 +337,12 @@ function construirePagination(numero) {
     })
   );
   for (let p = 1; p <= NB_PAGES; p++) {
-    nav.appendChild(
-      element(String(p), "pages/page" + p + ".html", { actif: p === numero })
-    );
+    const lien = element(String(p), "pages/page" + p + ".html", {
+      actif: p === numero
+    });
+    lien.title = "Page " + p + " : " + GENRES_PAR_PAGE[p - 1];
+    lien.setAttribute("aria-label", lien.title);
+    nav.appendChild(lien);
   }
   nav.appendChild(
     element("Suivant →", "pages/page" + (numero + 1) + ".html", {

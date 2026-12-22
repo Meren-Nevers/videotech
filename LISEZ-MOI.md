@@ -1,66 +1,69 @@
 # Ma Vidéothèque — site statique local
 
-Site de vidéothèque 100 % statique (HTML + CSS + JavaScript vanilla, sans
-aucune dépendance, sans build, sans serveur). Il suffit d'ouvrir
-`index.html` dans un navigateur (protocole `file://`).
+Site 100 % statique (HTML + CSS + JavaScript vanilla, sans dépendance, sans
+build et sans serveur). Ouvrez `index.html` dans un navigateur (`file://`).
 
 ## Arborescence
 
 ```
 videotheque/
-├── index.html            # Accueil : bannière aléatoire + 50 vidéos les plus récentes
+├── index.html            # 6 vidéos aléatoires + 50 vidéos les plus récentes
 ├── acteurs.html          # Vidéos groupées par acteur + filtres A-Z
-├── style.css             # Feuille de style unique (toutes les pages)
-├── catalogue.js          # <<< VOS MÉTADONNÉES VIDÉO ICI (tableau CATALOGUE)
-├── script.js             # Comportements communs + liste SIDES à compléter
+├── style.css             # Feuille de style unique
+├── catalogue.js          # Configuration, genres et métadonnées CATALOGUE
+├── script.js             # Comportements communs et sélections aléatoires
 ├── LISEZ-MOI.md
 ├── pages/
-│   ├── page1.html        # Catalogue, vidéos de la page 1
-│   ├── ...               # page2.html à page10.html : gabarit identique,
-│   └── page10.html       # seul data-num / le titre changent
-├── videos/               # <<< VOS FICHIERS VIDÉO ICI (démos : video-01..24.mp4)
+│   ├── page1.html        # Page 1 : genre défini dans GENRES_PAR_PAGE
+│   ├── ...               # page2.html à page10.html
+│   └── page10.html       # Page 10
+├── videos/
+│   └── 1.mp4 … 24.mp4    # Démonstrations ; votre collection va jusqu'à 1553.mp4
 └── images/
-    ├── img1.png … img44.png   # Illustrations (posters, bannière, fonds de sections)
+    ├── 1.gif … 44.gif    # Démonstrations ; votre collection va jusqu'à 1553.gif
     └── sides/
-        └── side1.png … side8.png  # Décor latéral aléatoire (liste SIDES dans script.js)
+        └── image (1).jpg … image (8).jpg  # Démos ; collection jusqu'à 3197
 ```
 
-## Mode d'emploi
+## Passer à votre collection
 
-1. **Vos vidéos** : copiez vos fichiers dans `videos/` (ex. `videos/mon-film.mp4`).
-   Vous pouvez supprimer les `video-01.mp4` … `video-24.mp4` de démonstration.
-2. **Vos métadonnées** : dans `catalogue.js`, remplacez les entrées de
-   démonstration du tableau `CATALOGUE` par les vôtres (bloc de commentaires
-   « ZONE À PERSONNALISER » en tête de fichier). Une entrée par vidéo :
-   `fichier`, `titre`, `acteurs`, `date` (AAAA-MM-JJ), `duree`, `page`,
-   `description`, `poster` (optionnel). L'accueil, les pages 1 à 10 et la page
-   Acteurs se mettent à jour automatiquement — ne touchez pas au HTML.
-   - Si toutes les entrées ont un champ `page` valide (1 à 10), il est utilisé.
-   - Sinon, la répartition sur les 10 pages est calculée automatiquement
-     (découpage uniforme dans l'ordre du catalogue).
-3. **Images latérales aléatoires** : déposez vos images dans `images/sides/`,
-   puis complétez le tableau `SIDES` en tête de `script.js` (bloc
-   « CONFIGURATION À PERSONNALISER ») avec leurs chemins, et retirez les
-   entrées de démonstration devenues invalides. À chaque chargement de page,
-   une image est tirée au hasard pour le côté gauche et une pour le côté droit.
-4. **Illustrations** : remplacez `images/img1.png` … `img44.png` par vos
-   propres visuels (mêmes noms) pour la bannière d'accueil (image aléatoire à
-   chaque chargement), les posters des cartes et les fonds des sections
-   « Acteurs ». Vous pouvez aussi ajuster la liste `IMAGES_DECOR` dans
-   `script.js`.
+1. **Vidéos et posters** : placez vos fichiers dans `videos/` sous les noms
+   `1.mp4` à `1553.mp4`, et vos images dans `images/` sous les noms `1.gif` à
+   `1553.gif`. Les fonctions `cheminVideo(n)` et `cheminImage(n)` de
+   `catalogue.js` génèrent ces chemins.
+2. **Métadonnées** : les 24 fiches de démonstration sont conservées. Ajoutez
+   ou remplacez les entrées de `CATALOGUE` pour décrire vos vidéos : `fichier`,
+   `titre`, `acteurs`, `date`, `duree`, `genres`, `description` et `poster`.
+   Le site ne peut pas deviner ces informations à partir des seuls noms de
+   fichiers en `file://`.
+3. **Genres et pages** : modifiez `GENRES_PAR_PAGE` dans `catalogue.js`. La
+   première valeur correspond à `pages/page1.html`, la deuxième à `page2.html`,
+   etc. Renseignez `genres: ["Documentaire", "Voyage"]` sur une fiche pour
+   l'afficher sur les deux pages correspondantes. La casse et les accents sont
+   ignorés lors de la comparaison.
+4. **Images de décoration** : placez vos sides dans `images/sides/`. La
+   nomenclature par défaut est `image (1).jpg` à `image (3197).jpg`. Si vos
+   fichiers sont nommés `images (1).jpg` avec un « s », changez seulement
+   `PREFIXE_SIDE` dans `catalogue.js`.
+5. **Mode démonstration** : `LIMITER_AUX_FICHIERS_DEMO` vaut `true` pour que le
+   ZIP fourni reste fonctionnel avec ses petits assets. Passez-le à `false`
+   dans `catalogue.js` pour tirer la bannière parmi vos 1553 GIF et les décors
+   latéraux parmi vos 3197 JPG. Ce réglage ne génère pas les fiches vidéos :
+   celles-ci restent à renseigner dans `CATALOGUE`.
 
 ## Fonctionnement
 
-- **Cartes** : vignette `<video preload="metadata" muted playsinline>` (la
-  frame sert de vignette, avec `poster` en secours). Au survol : lecture muette
-  automatique ; au retrait : pause et retour au début.
-- **Lightbox maison** : clic sur une carte (ou touche Entrée) → lecture avec
-  contrôles natifs. Fermeture par la croix, la touche Échap ou un clic sur le
-  fond.
-- **Pages de catalogue** : navigation « Précédent / 1 … 10 / Suivant » en bas
-  de page, page active surlignée. Les pages dans `pages/` utilisent
-  `<base href="../">` pour que tous les chemins restent relatifs à la racine.
-- **Page Acteurs** : acteurs triés par nombre de vidéos décroissant, barre de
-  lettres A-Z avec défilement doux sans rechargement.
-- **Decoration** : deux images de `images/sides/` tirées au hasard
-  (`Math.random`) à chaque chargement, masquées sur mobile.
+- **Accueil** : une sélection de 6 vidéos uniques est tirée au hasard parmi
+  tout `CATALOGUE` à chaque chargement, puis les 50 dates les plus récentes
+  sont affichées.
+- **Cartes** : vignette `<video preload="metadata" muted playsinline>` avec
+  poster GIF. Survol = aperçu muet ; retrait = pause et retour au début.
+  Les genres sont visibles sous les acteurs.
+- **Lightbox maison** : clic ou touche Entrée pour lire ; fermeture par la
+  croix, Échap ou un clic sur le fond.
+- **Pages de genres** : navigation « Précédent / 1 … 10 / Suivant ». Le titre
+  et l'infobulle de chaque numéro indiquent le genre correspondant.
+- **Page Acteurs** : acteurs triés par nombre de vidéos décroissant et barre
+  A-Z avec défilement doux sans rechargement.
+- **Décoration** : une image latérale gauche et une droite sont tirées au
+  hasard à chaque chargement ; elles sont masquées sur mobile.

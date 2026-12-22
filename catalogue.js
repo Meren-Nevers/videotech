@@ -1,273 +1,307 @@
 /* ==========================================================================
-   catalogue.js — DONNÉES DE LA VIDÉOTHÈQUE
+   catalogue.js — DONNÉES ET CONFIGURATION DE LA VIDÉOTHÈQUE
    Chargé par toutes les pages, avant script.js.
 
    >>> >>> >>> ZONE À PERSONNALISER : VOS VRAIES MÉTADONNÉES ICI <<< <<< <<<
    --------------------------------------------------------------------------
-   Remplacez les 24 entrées de démonstration ci-dessous par vos propres
-   vidéos : une entrée par fichier vidéo présent dans le dossier videos/.
+   Nomenclature de votre collection :
+     vidéos : videos/1.mp4 à videos/1553.mp4
+     images : images/1.gif à images/1553.gif
+     sides  : images/sides/image (1).jpg à image (3197).jpg
+   Si vos sides portent un « s » (images (1).jpg), changez PREFIXE_SIDE.
 
-   Champs de chaque entrée :
-     fichier     : chemin du fichier vidéo, relatif à la racine du site
-                   (ex. "videos/mon-film.mp4")
-     titre       : titre affiché sur la carte et dans la lightbox
-     acteurs     : liste des acteurs (les noms récurrents alimentent
-                   automatiquement la page Acteurs)
-     date        : date au format ISO "AAAA-MM-JJ" (sert au tri de l'accueil)
-     duree       : durée affichée, format "MM:SS" ou "H:MM:SS"
-     page        : page de catalogue (1 à 10). Si TOUTES les entrées ont un
-                   champ "page" valide, il est utilisé tel quel ; sinon le
-                   découpage uniforme dans l'ordre du catalogue est calculé
-                   automatiquement par script.js (champ alors ignoré).
-     description : court texte affiché dans la lightbox
-     poster      : (optionnel) image affichée avant la lecture, ex.
-                   "images/img1.png" — utile si la frame vidéo est noire.
+   LIMITER_AUX_FICHIERS_DEMO = true conserve les petits assets de démonstration
+   pour que le site reste utilisable immédiatement. Passez-le à false pour
+   utiliser toute votre collection d'images et de sides. Les fiches CATALOGUE
+   restent dans les deux cas à renseigner : seules les 24 démos sont fournies.
+
+   Chaque vidéo possède une liste "genres". GENRES_PAR_PAGE associe chaque
+   page à un genre : une vidéo avec plusieurs genres apparaît donc sur
+   plusieurs pages. Les noms peuvent être modifiés librement, y compris leurs
+   accents ; la comparaison ne tient pas compte de la casse ni des accents.
    --------------------------------------------------------------------------
-   L'accueil (50 vidéos les plus récentes), les pages 1 à 10 et la page
-   Acteurs sont TOUS générés à partir de ce tableau : inutile de toucher
-   au HTML pour ajouter ou retirer une vidéo.
+   Champs de chaque entrée :
+     fichier     : chemin de la vidéo (cheminVideo(numero) pour votre collection)
+     titre       : titre affiché sur la carte et dans la lightbox
+     acteurs     : liste des acteurs alimentant automatiquement la page Acteurs
+     date        : date ISO "AAAA-MM-JJ", utilisée pour trier les nouveautés
+     duree       : durée affichée, format "MM:SS" ou "H:MM:SS"
+     genres      : liste des genres ; chacun peut placer la vidéo sur une page
+     description : court texte affiché dans la lightbox
+     poster      : image d'attente (cheminImage(numero) pour votre collection)
    ========================================================================== */
+
+const DERNIERE_VIDEO = 1553;
+const DERNIERE_IMAGE = 1553;
+const DERNIERE_SIDE = 3197;
+const PREFIXE_SIDE = "image (";
+const LIMITER_AUX_FICHIERS_DEMO = true;
+
+const GENRES_PAR_PAGE = [
+  "Documentaire",
+  "Court-métrage",
+  "Reportage",
+  "Voyage",
+  "Nature",
+  "Sport",
+  "Musique",
+  "Cuisine",
+  "Portrait",
+  "Drame"
+];
+
+function cheminVideo(numero) {
+  return "videos/" + numero + ".mp4";
+}
+
+function cheminImage(numero) {
+  return "images/" + numero + ".gif";
+}
+
+function cheminSide(numero) {
+  return "images/sides/" + PREFIXE_SIDE + numero + ").jpg";
+}
 
 const CATALOGUE = [
   {
-    fichier: "videos/video-01.mp4",
+    fichier: cheminVideo(1),
     titre: "Les Derniers Jours d'été",
     acteurs: ["Camille Durand", "Élise Moreau"],
     date: "2023-01-15",
     duree: "12:34",
-    page: 1,
+    genres: ["Court-métrage", "Drame"],
     description: "Un dernier été en province, entre souvenirs et départs.",
-    poster: "images/img1.png"
+    poster: cheminImage(1)
   },
   {
-    fichier: "videos/video-02.mp4",
+    fichier: cheminVideo(2),
     titre: "Horizon boréal",
     acteurs: ["Karim Benali", "Nora Petit"],
     date: "2023-02-03",
     duree: "08:21",
-    page: 1,
+    genres: ["Voyage", "Documentaire", "Nature"],
     description: "Carnet de route d'une semaine au-dessus du cercle polaire.",
-    poster: "images/img2.png"
+    poster: cheminImage(2)
   },
   {
-    fichier: "videos/video-03.mp4",
+    fichier: cheminVideo(3),
     titre: "L'Atelier d'argile",
     acteurs: ["Élise Moreau", "Hugo Lefèvre"],
     date: "2023-03-12",
     duree: "15:47",
-    page: 1,
+    genres: ["Portrait", "Court-métrage"],
     description: "Rencontre avec une céramiste dans son atelier lyonnais.",
-    poster: "images/img3.png"
+    poster: cheminImage(3)
   },
   {
-    fichier: "videos/video-04.mp4",
+    fichier: cheminVideo(4),
     titre: "Course de nuit",
     acteurs: ["Théo Lambert", "Louis Fontaine"],
     date: "2023-04-02",
     duree: "10:05",
-    page: 2,
+    genres: ["Sport", "Reportage", "Nature"],
     description: "Un trail nocturne à travers la forêt de Fontainebleau.",
-    poster: "images/img4.png"
+    poster: cheminImage(4)
   },
   {
-    fichier: "videos/video-05.mp4",
+    fichier: cheminVideo(5),
     titre: "Échos du métro",
     acteurs: ["Camille Durand", "Karim Benali"],
     date: "2023-05-21",
     duree: "06:58",
-    page: 2,
+    genres: ["Musique", "Documentaire"],
     description: "Musiciens et passagers : tranches de vie souterraines.",
-    poster: "images/img5.png"
+    poster: cheminImage(5)
   },
   {
-    fichier: "videos/video-06.mp4",
+    fichier: cheminVideo(6),
     titre: "La Dernière Récolte",
     acteurs: ["Nora Petit", "Inès Rousseau"],
     date: "2023-06-18",
     duree: "18:32",
-    page: 3,
+    genres: ["Documentaire", "Cuisine", "Portrait"],
     description: "Les vendanges vues par ceux qui les font.",
-    poster: "images/img6.png"
+    poster: cheminImage(6)
   },
   {
-    fichier: "videos/video-07.mp4",
+    fichier: cheminVideo(7),
     titre: "Le Pont suspendu",
     acteurs: ["Théo Lambert"],
     date: "2023-07-09",
     duree: "09:44",
-    page: 3,
+    genres: ["Reportage", "Documentaire"],
     description: "Reportage au-dessus des gorges, sur un chantier hors norme.",
-    poster: "images/img7.png"
+    poster: cheminImage(7)
   },
   {
-    fichier: "videos/video-08.mp4",
+    fichier: cheminVideo(8),
     titre: "Sous les tilleuls",
     acteurs: ["Camille Durand", "Hugo Lefèvre"],
     date: "2023-08-27",
     duree: "14:12",
-    page: 3,
+    genres: ["Musique", "Court-métrage"],
     description: "Un après-midi de guinguette au bord de la Marne.",
-    poster: "images/img8.png"
+    poster: cheminImage(8)
   },
   {
-    fichier: "videos/video-09.mp4",
+    fichier: cheminVideo(9),
     titre: "Cuisine de saison",
     acteurs: ["Karim Benali", "Inès Rousseau"],
     date: "2023-09-16",
     duree: "11:26",
-    page: 4,
+    genres: ["Cuisine", "Documentaire", "Portrait"],
     description: "Trois chefs, un marché, des recettes de saison.",
-    poster: "images/img9.png"
+    poster: cheminImage(9)
   },
   {
-    fichier: "videos/video-10.mp4",
+    fichier: cheminVideo(10),
     titre: "Mémoires d'asphalte",
     acteurs: ["Élise Moreau", "Louis Fontaine"],
     date: "2023-10-08",
     duree: "16:03",
-    page: 4,
+    genres: ["Documentaire", "Portrait", "Drame"],
     description: "Hommage aux cinémas de quartier qui ont disparu.",
-    poster: "images/img10.png"
+    poster: cheminImage(10)
   },
   {
-    fichier: "videos/video-11.mp4",
+    fichier: cheminVideo(11),
     titre: "Vogue la galère",
     acteurs: ["Théo Lambert"],
     date: "2023-11-19",
     duree: "07:37",
-    page: 5,
+    genres: ["Sport", "Reportage", "Nature"],
     description: "Initiation à l'aviron sur la Seine, au lever du jour.",
-    poster: "images/img11.png"
+    poster: cheminImage(11)
   },
   {
-    fichier: "videos/video-12.mp4",
+    fichier: cheminVideo(12),
     titre: "Nuit blanche à Lyon",
     acteurs: ["Camille Durand", "Inès Rousseau"],
     date: "2023-12-02",
     duree: "21:15",
-    page: 5,
+    genres: ["Court-métrage", "Musique", "Drame"],
     description: "De la Croix-Rousse aux quais, une nuit à hauteur d'hommes.",
-    poster: "images/img12.png"
+    poster: cheminImage(12)
   },
   {
-    fichier: "videos/video-13.mp4",
+    fichier: cheminVideo(13),
     titre: "Le Fromager de nos montagnes",
     acteurs: ["Nora Petit"],
     date: "2024-01-14",
     duree: "13:40",
-    page: 6,
+    genres: ["Portrait", "Documentaire", "Cuisine"],
     description: "Portrait d'un affineur dans les Alpes.",
-    poster: "images/img13.png"
+    poster: cheminImage(13)
   },
   {
-    fichier: "videos/video-14.mp4",
+    fichier: cheminVideo(14),
     titre: "Freestyle urbano",
     acteurs: ["Karim Benali", "Hugo Lefèvre"],
     date: "2024-02-25",
     duree: "05:52",
-    page: 6,
+    genres: ["Sport", "Reportage"],
     description: "Session de street workout sur les toits de Marseille.",
-    poster: "images/img14.png"
+    poster: cheminImage(14)
   },
   {
-    fichier: "videos/video-15.mp4",
+    fichier: cheminVideo(15),
     titre: "Les Chemins de traverse",
     acteurs: ["Élise Moreau", "Louis Fontaine"],
     date: "2024-03-17",
     duree: "12:08",
-    page: 6,
+    genres: ["Voyage", "Nature", "Documentaire"],
     description: "Randonnée et rencontres sur les sentiers du Morvan.",
-    poster: "images/img15.png"
+    poster: cheminImage(15)
   },
   {
-    fichier: "videos/video-16.mp4",
+    fichier: cheminVideo(16),
     titre: "Béton armé",
     acteurs: ["Théo Lambert"],
     date: "2024-04-22",
     duree: "09:59",
-    page: 7,
+    genres: ["Reportage", "Court-métrage"],
     description: "Le street art au pied des tours : enquête en images.",
-    poster: "images/img16.png"
+    poster: cheminImage(16)
   },
   {
-    fichier: "videos/video-17.mp4",
+    fichier: cheminVideo(17),
     titre: "Constellations",
     acteurs: ["Camille Durand", "Inès Rousseau"],
     date: "2024-05-30",
     duree: "17:45",
-    page: 7,
+    genres: ["Nature", "Documentaire"],
     description: "Une nuit d'observation avec des astronomes amateurs.",
-    poster: "images/img17.png"
+    poster: cheminImage(17)
   },
   {
-    fichier: "videos/video-18.mp4",
+    fichier: cheminVideo(18),
     titre: "Farine et braise",
     acteurs: ["Nora Petit"],
     date: "2024-06-21",
     duree: "08:03",
-    page: 8,
+    genres: ["Cuisine", "Portrait", "Reportage"],
     description: "Dans les coulisses d'une boulangerie artisanale.",
-    poster: "images/img18.png"
+    poster: cheminImage(18)
   },
   {
-    fichier: "videos/video-19.mp4",
+    fichier: cheminVideo(19),
     titre: "Cap sur l'île",
     acteurs: ["Karim Benali"],
     date: "2024-07-14",
     duree: "11:11",
-    page: 8,
+    genres: ["Voyage", "Sport", "Nature"],
     description: "Traversée à la voile vers les îles Chausey.",
-    poster: "images/img19.png"
+    poster: cheminImage(19)
   },
   {
-    fichier: "videos/video-20.mp4",
+    fichier: cheminVideo(20),
     titre: "La Chorale des cités",
     acteurs: ["Élise Moreau", "Hugo Lefèvre"],
     date: "2024-08-25",
     duree: "14:55",
-    page: 8,
+    genres: ["Musique", "Reportage", "Court-métrage"],
     description: "Répétition générale avant le grand concert.",
-    poster: "images/img20.png"
+    poster: cheminImage(20)
   },
   {
-    fichier: "videos/video-21.mp4",
+    fichier: cheminVideo(21),
     titre: "Sentier des crêtes",
     acteurs: ["Théo Lambert"],
     date: "2024-09-29",
     duree: "10:47",
-    page: 9,
+    genres: ["Voyage", "Sport", "Nature"],
     description: "Trois jours de marche dans le Jura.",
-    poster: "images/img21.png"
+    poster: cheminImage(21)
   },
   {
-    fichier: "videos/video-22.mp4",
+    fichier: cheminVideo(22),
     titre: "Studio 24",
     acteurs: ["Camille Durand", "Karim Benali"],
     date: "2024-11-02",
     duree: "19:22",
-    page: 9,
+    genres: ["Musique", "Reportage", "Portrait"],
     description: "Une nuit d'enregistrement avec un groupe émergent.",
-    poster: "images/img22.png"
+    poster: cheminImage(22)
   },
   {
-    fichier: "videos/video-23.mp4",
+    fichier: cheminVideo(23),
     titre: "L'Horloger du faubourg",
     acteurs: ["Hugo Lefèvre"],
     date: "2025-01-18",
     duree: "16:36",
-    page: 10,
+    genres: ["Portrait", "Documentaire", "Drame"],
     description: "Portrait d'un artisan horloger et de ses pendules.",
-    poster: "images/img23.png"
+    poster: cheminImage(23)
   },
   {
-    fichier: "videos/video-24.mp4",
+    fichier: cheminVideo(24),
     titre: "Premiers bourgeons",
     acteurs: ["Inès Rousseau"],
     date: "2025-03-02",
     duree: "13:08",
-    page: 10,
+    genres: ["Nature", "Documentaire", "Court-métrage"],
     description: "Le réveil du jardin filmé en time-lapse pendant un mois.",
-    poster: "images/img24.png"
+    poster: cheminImage(24)
   }
   // >>> Ajoutez vos propres entrées ici, en respectant la même structure. <<<
 ];
