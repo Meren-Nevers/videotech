@@ -10,11 +10,17 @@
    CONFIGURATION À PERSONNALISER
    -------------------------------------------------------------------------- */
 
-// Les sides sont mutualisés : décors, posters, bannière et fonds de sections.
+// Les GIF illustrent les vidéos et les pages ; les sides décorent les bords.
 const SIDES = [];
 const nombreSides = LIMITER_AUX_FICHIERS_DEMO ? NB_SIDES_DEMO : DERNIERE_SIDE;
 for (let i = 1; i <= nombreSides; i++) {
   SIDES.push(cheminSide(i));
+}
+
+const IMAGES_DECOR = [];
+const nombreImagesDecor = LIMITER_AUX_FICHIERS_DEMO ? NB_IMAGES_DEMO : DERNIERE_IMAGE;
+for (let i = 1; i <= nombreImagesDecor; i++) {
+  IMAGES_DECOR.push(cheminImage(i));
 }
 
 const NB_PAGES = CATEGORIES_PAR_PAGE.length;
@@ -41,6 +47,19 @@ function selectionAleatoire(videos, nombre) {
 }
 
 /* Formate une date ISO (AAAA-MM-JJ) en date française lisible. */
+/* Le numéro du fichier détermine la récence : 1553 > 1. Les métadonnées
+   de date ne participent à aucun tri. */
+function numeroVideo(video) {
+  const correspondance = /(?:^|\/)(\d+)\.mp4$/i.exec(video.fichier || "");
+  return correspondance ? Number(correspondance[1]) : 0;
+}
+
+function videosLesPlusRecentes(videos, limite) {
+  return [...videos]
+    .sort((a, b) => numeroVideo(b) - numeroVideo(a))
+    .slice(0, Math.max(0, limite));
+}
+
 function formaterDate(iso) {
   const d = new Date(iso + "T00:00:00");
   if (isNaN(d)) return iso;
@@ -267,20 +286,77 @@ function decorerCotes() {
 
 function initialiserAccueil() {
   const banniere = document.getElementById("banniere");
-  if (banniere && SIDES.length) {
-    banniere.style.backgroundImage = "url('" + hasard(SIDES) + "')";
+  if (banniere && IMAGES_DECOR.length) {
+    banniere.style.backgroundImage = "url('" + hasard(IMAGES_DECOR) + "')";
   }
   afficherGrille(
     document.getElementById("grille-aleatoires"),
     selectionAleatoire(CATALOGUE, NB_ALEATOIRES)
   );
 
-  // Tri par date décroissante (les dates ISO se comparent comme des chaînes),
-  // puis on ne garde que les LIMITE_ACCUEIL plus récentes.
-  const recentes = [...CATALOGUE]
-    .sort((a, b) => b.date.localeCompare(a.date))
-    .slice(0, LIMITE_ACCUEIL);
+  // Tri par numéro de fichier décroissant, sans utiliser les métadonnées.
+  const recentes = videosLesPlusRecentes(CATALOGUE, LIMITE_ACCUEIL);
   afficherGrille(document.getElementById("grille-accueil"), recentes);
+}
+
+/* --------------------------------------------------------------------------
+   Sommaire Catalogue : une carte cliquable par catégorie, avec la vignette
+   de sa vidéo au numéro le plus élevé.
+   -------------------------------------------------------------------------- */
+
+function creerCarteCategorie(categorie, numero, videos) {
+  const lien = document.createElement("a");
+  lien.className = "carte categorie-carte";
+  lien.href = "pages/page" + numero + ".html";
+  lien.setAttribute("aria-label", "Ouvrir la catégorie " + categorie);
+
+  const vignette = document.createElement("div");
+  vignette.className = "vignette";
+  const recente = videosLesPlusRecentes(videos, 1)[0];
+
+  if (recente) {
+    const lecteur = document.createElement("video");
+    lecteur.muted = true;
+    lecteur.playsInline = true;
+    lecteur.preload = "metadata";
+    lecteur.src = recente.fichier;
+    if (recente.poster) lecteur.poster = recente.poster;
+
+    const badge = document.createElement("span");
+    badge.className = "badge-duree";
+    badge.textContent = recente.duree;
+    vignette.append(lecteur, badge);
+  } else {
+    const vide = document.createElement("p");
+    vide.className = "message-vide";
+    vide.textContent = "Aucune vidéo";
+    vignette.appendChild(vide);
+  }
+
+  const infos = document.createElement("div");
+  infos.className = "carte-infos";
+  const titre = document.createElement("h2");
+  titre.className = "categorie-titre";
+  titre.textContent = categorie;
+  const compteur = document.createElement("p");
+  compteur.className = "carte-meta";
+  compteur.textContent = videos.length + (videos.length > 1 ? " vidéos" : " vidéo");
+  const derniere = document.createElement("p");
+  derniere.className = "categorie-derniere";
+  derniere.textContent = recente ? "Plus récente : " + recente.titre : "Aucune vidéo pour le moment";
+  infos.append(titre, compteur, derniere);
+
+  lien.append(vignette, infos);
+  return lien;
+}
+
+function initialiserCategories() {
+  const conteneur = document.getElementById("grille-categories");
+  if (!conteneur) return;
+  conteneur.textContent = "";
+  repartitionParPage(CATALOGUE).forEach((videos, i) => {
+    conteneur.appendChild(creerCarteCategorie(CATEGORIES_PAR_PAGE[i], i + 1, videos));
+  });
 }
 
 /* --------------------------------------------------------------------------
@@ -347,7 +423,7 @@ function construirePagination(numero) {
 
 function urlPhotoActeur(acteur, index) {
   if (PHOTOS_ACTEURS[acteur]) return PHOTOS_ACTEURS[acteur];
-  return SIDES.length ? SIDES[index % SIDES.length] : "";
+  return IMAGES_DECOR.length ? IMAGES_DECOR[index % IMAGES_DECOR.length] : "";
 }
 
 function creerPhotoActeur(acteur, index, classe) {
@@ -371,8 +447,8 @@ function initialiserActeurs() {
     const section = document.createElement("section");
     section.className = "acteur-section";
     section.id = "acteur-" + slugifier(g.acteur);
-    if (SIDES.length) {
-      const imageFond = SIDES[(i * 5 + 12) % SIDES.length];
+    if (IMAGES_DECOR.length) {
+      const imageFond = IMAGES_DECOR[(i * 5 + 12) % IMAGES_DECOR.length];
       section.style.setProperty("--img-fond", "url('" + imageFond + "')");
     }
 
@@ -478,6 +554,7 @@ document.addEventListener("DOMContentLoaded", () => {
   decorerCotes();
   const page = document.body.dataset.page;
   if (page === "accueil") initialiserAccueil();
+  else if (page === "categories") initialiserCategories();
   else if (page === "catalogue") initialiserPageCatalogue();
   else if (page === "acteurs") initialiserActeurs();
 });

@@ -7,52 +7,65 @@ build et sans serveur). Ouvrez `index.html` dans un navigateur (`file://`).
 
 ```
 videotheque/
-├── index.html            # 8 vidéos aléatoires + 50 vidéos récentes
+├── index.html            # 8 vidéos aléatoires + 50 vidéos aux numéros max
+├── catalogue.html        # Sommaire cliquable des 10 catégories
 ├── acteurs.html          # Annuaire photo cliquable + sections + filtres A-Z
 ├── style.css             # Feuille de style unique
 ├── catalogue.js          # Catégories, photos acteurs et fiches CATALOGUE
-├── script.js             # Comportements communs et sélections aléatoires
+├── script.js             # Comportements communs et tris par numéro
 ├── LISEZ-MOI.md
 ├── pages/
 │   ├── page1.html        # Catégorie 1 définie dans CATEGORIES_PAR_PAGE
 │   ├── ...               # page2.html à page10.html
 │   └── page10.html       # Catégorie 10
 ├── videos/
-│   └── 1.mp4 … 24.mp4    # Démos ; votre collection va jusqu'à 1553.mp4
+│   └── 1.mp4 … 24.mp4    # Démos ; collection jusqu'à 1553.mp4
 └── images/
+    ├── 1.gif … 44.gif    # Posters et illustrations de démonstration
     └── sides/
-        └── image (1).jpg … image (8).jpg  # Démos ; collection jusqu'à 3197
+        └── image (1).jpg … image (8).jpg  # Décors latéraux uniquement
 ```
 
-## Classer les vidéos par contenu
+## Catalogue et catégories
 
-1. Dans `catalogue.js`, modifiez `CATEGORIES_PAR_PAGE` : la première valeur
-   correspond à `pages/page1.html`, la deuxième à `page2.html`, etc.
+Le lien **Catalogue** ouvre `catalogue.html` : un sommaire de 10 cartes
+cliquables. Chaque carte présente la catégorie, son nombre de vidéos et la
+vignette de sa vidéo la plus récente.
+
+Dans `catalogue.js` :
+
+1. Modifiez `CATEGORIES_PAR_PAGE` : la première valeur correspond à
+   `pages/page1.html`, la deuxième à `page2.html`, etc.
 2. Sur chaque fiche de `CATALOGUE`, renseignez une ou plusieurs catégories :
-   `categories: ["Documentaire", "Voyage"].` La vidéo apparaît alors sur les
-   deux pages correspondantes, sans doublon dans une même page.
-3. La casse et les accents sont ignorés lors de la comparaison. Les autres
-   métadonnées sont `fichier`, `titre`, `acteurs`, `date`, `duree`,
-   `description` et `poster`.
+   `categories: ["Documentaire", "Voyage"].` La vidéo apparaît sur les deux
+   pages correspondantes, sans doublon dans une même page.
+3. La casse et les accents sont ignorés lors de la comparaison.
 
-## Vidéos, posters et images sides
+## Récence : numéro du fichier, pas métadonnées
 
-- Placez vos vidéos dans `videos/` sous les noms `1.mp4` à `1553.mp4`.
-  `cheminVideo(n)` génère ces chemins.
-- Les anciens posters GIF ne sont plus utilisés. `cheminPoster(n)` choisit une
-  image dans `images/sides/` : en collection complète, les posters utilisent
-  les sides 1 à 1553 ; en démo, ils tournent sur les 8 images fournies.
-- Les mêmes sides servent à la bannière, aux fonds de sections et aux décors
-  latéraux. Les fichiers originaux de `images/sides/` sont conservés.
-- La nomenclature par défaut est `image (1).jpg` à `image (3197).jpg`. Si vos
-  fichiers portent un « s » (`images (1).jpg`), changez `PREFIXE_SIDE`.
-- `LIMITER_AUX_FICHIERS_DEMO = true` utilise les 8 sides du ZIP. Passez-le à
-  `false` pour utiliser vos 3197 images. Cela ne crée pas les fiches vidéos :
-  les 24 démos sont conservées et les autres métadonnées restent à ajouter.
+**Le numéro du fichier vidéo détermine toujours la récence : 1553 est la plus
+récente et 1 la plus ancienne.** Les tris de l'accueil et le choix de la
+vignette dans le sommaire utilisent `numeroVideo(video)`, qui lit le nombre
+dans `videos/N.mp4`. Le champ `date` est seulement affiché ; il ne participe à
+aucun tri.
+
+## Vidéos, posters GIF et sides
+
+- Vidéos : `videos/1.mp4` à `videos/1553.mp4`, avec `cheminVideo(n)`.
+- Posters et vignettes : `images/1.gif` à `images/1553.gif`, avec
+  `cheminImage(n)`. Les sides ne remplacent pas ces posters.
+- Les GIF servent aussi à la bannière, aux fonds de sections et aux portraits
+  de démonstration des acteurs.
+- Sides : `images/sides/image (1).jpg` à `image (3197).jpg`, réservés aux
+  décors latéraux gauche et droit. Si vos fichiers portent un « s »
+  (`images (1).jpg`), changez `PREFIXE_SIDE` en `"images ("`.
+- `LIMITER_AUX_FICHIERS_DEMO = true` utilise les 44 GIF et 8 sides du ZIP.
+  Passez-le à `false` pour utiliser vos 1553 GIF et 3197 sides. Les 24 fiches
+  de démonstration sont conservées ; les autres métadonnées restent à ajouter.
 
 ## Photos et annuaire des acteurs
 
-Dans `catalogue.js`, la table `PHOTOS_ACTEURS` associe chaque nom à une photo :
+La table `PHOTOS_ACTEURS` de `catalogue.js` associe chaque nom à son portrait :
 
 ```js
 const PHOTOS_ACTEURS = {
@@ -61,21 +74,17 @@ const PHOTOS_ACTEURS = {
 };
 ```
 
-Remplacez les chemins de démonstration par vos portraits. À défaut d'une
-entrée dans cette table, une image side est utilisée comme solution de repli.
-Sur `acteurs.html`, l'annuaire affiche photo, nom et nombre de vidéos ; un clic
-fait défiler la page jusqu'à la section de l'acteur, sans rechargement.
+Remplacez les GIF de démonstration par vos vraies photos. À défaut d'une
+entrée, un GIF est utilisé comme solution de repli. Sur `acteurs.html`, un clic
+sur l'annuaire fait défiler la page jusqu'à la section de l'acteur.
 
 ## Fonctionnement
 
-- **Accueil** : 8 vidéos uniques tirées au hasard parmi tout `CATALOGUE`, puis
-  les 50 dates les plus récentes.
-- **Cartes** : vignette vidéo avec poster side, aperçu muet au survol et pause
-  avec retour au début au retrait. Les catégories sont visibles sous les acteurs.
+- **Accueil** : 8 vidéos uniques aléatoires, puis les 50 numéros de fichiers
+  les plus élevés.
+- **Cartes** : vignette vidéo avec poster GIF, aperçu muet au survol et pause
+  avec retour au début au retrait.
 - **Lightbox** : clic ou Entrée pour lire ; croix, Échap ou clic sur le fond
   pour fermer.
-- **Catégories** : navigation « Précédent / 1 … 10 / Suivant » ; le titre et
-  les infobulles indiquent la catégorie de chaque page.
-- **Décoration** : côtés gauche et droit de 180 px sur desktop (130 px sur
-  tablette), avec une image side aléatoire à chaque chargement ; masqués sur
-  mobile.
+- **Décoration** : sides latéraux de 360 px sur desktop et 260 px sur tablette,
+  tirés au hasard à chaque chargement ; masqués sur mobile.

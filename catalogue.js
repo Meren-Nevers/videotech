@@ -4,32 +4,35 @@
 
    >>> >>> >>> ZONE À PERSONNALISER : VOS VRAIES MÉTADONNÉES ICI <<< <<< <<<
    --------------------------------------------------------------------------
-   Vidéos : videos/1.mp4 à videos/1553.mp4.
-   Sides  : images/sides/image (1).jpg à image (3197).jpg.
-   Si vos sides portent un « s » (images (1).jpg), changez PREFIXE_SIDE.
+   Vidéos  : videos/1.mp4 à videos/1553.mp4.
+   Posters : images/1.gif à images/1553.gif.
+   Sides   : images/sides/image (1).jpg à image (3197).jpg, réservés aux
+             décors latéraux. Si vos fichiers portent un « s », changez
+             PREFIXE_SIDE en "images (".
 
-   Les sides servent aussi de posters, de bannière, de fonds de sections et de
-   portraits de démonstration. Les fichiers originaux dans images/sides/ sont
-   conservés et restent utilisés pour les décors latéraux.
+   La récence est déterminée par le NUMÉRO du fichier vidéo, jamais par le
+   champ "date" : 1553 est la plus récente et 1 la plus ancienne. Le champ
+   "date" reste uniquement une information affichée sur les cartes.
 
-   LIMITER_AUX_FICHIERS_DEMO = true utilise les 8 sides fournis avec le ZIP.
-   Passez-le à false pour utiliser vos 3197 sides. Les posters sont alors
-   associés aux sides 1 à 1553 ; en démo, ils tournent sur les 8 images.
+   LIMITER_AUX_FICHIERS_DEMO = true utilise les 44 GIF et 8 sides du ZIP.
+   Passez-le à false pour utiliser vos 1553 GIF et 3197 sides.
 
-   CATEGORIES_PAR_PAGE définit le contenu de chacune des 10 pages. Une fiche
-   peut avoir plusieurs "categories" et apparaître sur plusieurs pages.
-   La comparaison ignore la casse et les accents.
+   CATEGORIES_PAR_PAGE définit le contenu des 10 pages. Une fiche peut avoir
+   plusieurs "categories" et apparaître sur plusieurs pages. La comparaison
+   ignore la casse et les accents.
 
-   PHOTOS_ACTEURS associe chaque acteur à son portrait. Remplacez les chemins
-   de démonstration par vos vraies photos, par exemple "images/acteurs/camille.jpg".
+   PHOTOS_ACTEURS associe chaque acteur à son portrait. Remplacez les images
+   de démonstration par vos vraies photos dans images/acteurs/ par exemple.
    --------------------------------------------------------------------------
-   Champs d'une fiche : fichier, titre, acteurs, date (AAAA-MM-JJ), duree,
-   categories, description et poster. Utiliser cheminVideo(n), cheminPoster(n)
-   et cheminSide(n) évite les erreurs de nomenclature.
+   Champs d'une fiche : fichier, titre, acteurs, date, duree, categories,
+   description et poster. Utiliser cheminVideo(n), cheminImage(n) et
+   cheminSide(n) évite les erreurs de nomenclature.
    ========================================================================== */
 
 const DERNIERE_VIDEO = 1553;
+const DERNIERE_IMAGE = 1553;
 const DERNIERE_SIDE = 3197;
+const NB_IMAGES_DEMO = 44;
 const NB_SIDES_DEMO = 8;
 const PREFIXE_SIDE = "image (";
 const LIMITER_AUX_FICHIERS_DEMO = true;
@@ -51,25 +54,23 @@ function cheminVideo(numero) {
   return "videos/" + numero + ".mp4";
 }
 
+function cheminImage(numero) {
+  return "images/" + numero + ".gif";
+}
+
 function cheminSide(numero) {
   return "images/sides/" + PREFIXE_SIDE + numero + ").jpg";
 }
 
-function cheminPoster(numero) {
-  const nombreDisponibles = LIMITER_AUX_FICHIERS_DEMO ? NB_SIDES_DEMO : DERNIERE_SIDE;
-  const index = ((numero - 1) % nombreDisponibles) + 1;
-  return cheminSide(index);
-}
-
 const PHOTOS_ACTEURS = {
-  "Camille Durand": cheminSide(1),
-  "Karim Benali": cheminSide(2),
-  "Élise Moreau": cheminSide(3),
-  "Théo Lambert": cheminSide(4),
-  "Nora Petit": cheminSide(5),
-  "Hugo Lefèvre": cheminSide(6),
-  "Inès Rousseau": cheminSide(7),
-  "Louis Fontaine": cheminSide(8)
+  "Camille Durand": cheminImage(1),
+  "Karim Benali": cheminImage(2),
+  "Élise Moreau": cheminImage(3),
+  "Théo Lambert": cheminImage(4),
+  "Nora Petit": cheminImage(5),
+  "Hugo Lefèvre": cheminImage(6),
+  "Inès Rousseau": cheminImage(7),
+  "Louis Fontaine": cheminImage(8)
 };
 
 const CATALOGUE = [
@@ -81,7 +82,7 @@ const CATALOGUE = [
     duree: "12:34",
     categories: ["Court-métrage", "Drame"],
     description: "Un dernier été en province, entre souvenirs et départs.",
-    poster: cheminPoster(1)
+    poster: cheminImage(1)
   },
   {
     fichier: cheminVideo(2),
@@ -91,7 +92,7 @@ const CATALOGUE = [
     duree: "08:21",
     categories: ["Voyage", "Documentaire", "Nature"],
     description: "Carnet de route d'une semaine au-dessus du cercle polaire.",
-    poster: cheminPoster(2)
+    poster: cheminImage(2)
   },
   {
     fichier: cheminVideo(3),
@@ -101,7 +102,7 @@ const CATALOGUE = [
     duree: "15:47",
     categories: ["Portrait", "Court-métrage"],
     description: "Rencontre avec une céramiste dans son atelier lyonnais.",
-    poster: cheminPoster(3)
+    poster: cheminImage(3)
   },
   {
     fichier: cheminVideo(4),
@@ -111,7 +112,7 @@ const CATALOGUE = [
     duree: "10:05",
     categories: ["Sport", "Reportage", "Nature"],
     description: "Un trail nocturne à travers la forêt de Fontainebleau.",
-    poster: cheminPoster(4)
+    poster: cheminImage(4)
   },
   {
     fichier: cheminVideo(5),
@@ -121,7 +122,7 @@ const CATALOGUE = [
     duree: "06:58",
     categories: ["Musique", "Documentaire"],
     description: "Musiciens et passagers : tranches de vie souterraines.",
-    poster: cheminPoster(5)
+    poster: cheminImage(5)
   },
   {
     fichier: cheminVideo(6),
@@ -131,7 +132,7 @@ const CATALOGUE = [
     duree: "18:32",
     categories: ["Documentaire", "Cuisine", "Portrait"],
     description: "Les vendanges vues par ceux qui les font.",
-    poster: cheminPoster(6)
+    poster: cheminImage(6)
   },
   {
     fichier: cheminVideo(7),
@@ -141,7 +142,7 @@ const CATALOGUE = [
     duree: "09:44",
     categories: ["Reportage", "Documentaire"],
     description: "Reportage au-dessus des gorges, sur un chantier hors norme.",
-    poster: cheminPoster(7)
+    poster: cheminImage(7)
   },
   {
     fichier: cheminVideo(8),
@@ -151,7 +152,7 @@ const CATALOGUE = [
     duree: "14:12",
     categories: ["Musique", "Court-métrage"],
     description: "Un après-midi de guinguette au bord de la Marne.",
-    poster: cheminPoster(8)
+    poster: cheminImage(8)
   },
   {
     fichier: cheminVideo(9),
@@ -161,7 +162,7 @@ const CATALOGUE = [
     duree: "11:26",
     categories: ["Cuisine", "Documentaire", "Portrait"],
     description: "Trois chefs, un marché, des recettes de saison.",
-    poster: cheminPoster(9)
+    poster: cheminImage(9)
   },
   {
     fichier: cheminVideo(10),
@@ -171,7 +172,7 @@ const CATALOGUE = [
     duree: "16:03",
     categories: ["Documentaire", "Portrait", "Drame"],
     description: "Hommage aux cinémas de quartier qui ont disparu.",
-    poster: cheminPoster(10)
+    poster: cheminImage(10)
   },
   {
     fichier: cheminVideo(11),
@@ -181,7 +182,7 @@ const CATALOGUE = [
     duree: "07:37",
     categories: ["Sport", "Reportage", "Nature"],
     description: "Initiation à l'aviron sur la Seine, au lever du jour.",
-    poster: cheminPoster(11)
+    poster: cheminImage(11)
   },
   {
     fichier: cheminVideo(12),
@@ -191,7 +192,7 @@ const CATALOGUE = [
     duree: "21:15",
     categories: ["Court-métrage", "Musique", "Drame"],
     description: "De la Croix-Rousse aux quais, une nuit à hauteur d'hommes.",
-    poster: cheminPoster(12)
+    poster: cheminImage(12)
   },
   {
     fichier: cheminVideo(13),
@@ -201,7 +202,7 @@ const CATALOGUE = [
     duree: "13:40",
     categories: ["Portrait", "Documentaire", "Cuisine"],
     description: "Portrait d'un affineur dans les Alpes.",
-    poster: cheminPoster(13)
+    poster: cheminImage(13)
   },
   {
     fichier: cheminVideo(14),
@@ -211,7 +212,7 @@ const CATALOGUE = [
     duree: "05:52",
     categories: ["Sport", "Reportage"],
     description: "Session de street workout sur les toits de Marseille.",
-    poster: cheminPoster(14)
+    poster: cheminImage(14)
   },
   {
     fichier: cheminVideo(15),
@@ -221,7 +222,7 @@ const CATALOGUE = [
     duree: "12:08",
     categories: ["Voyage", "Nature", "Documentaire"],
     description: "Randonnée et rencontres sur les sentiers du Morvan.",
-    poster: cheminPoster(15)
+    poster: cheminImage(15)
   },
   {
     fichier: cheminVideo(16),
@@ -231,7 +232,7 @@ const CATALOGUE = [
     duree: "09:59",
     categories: ["Reportage", "Court-métrage"],
     description: "Le street art au pied des tours : enquête en images.",
-    poster: cheminPoster(16)
+    poster: cheminImage(16)
   },
   {
     fichier: cheminVideo(17),
@@ -241,7 +242,7 @@ const CATALOGUE = [
     duree: "17:45",
     categories: ["Nature", "Documentaire"],
     description: "Une nuit d'observation avec des astronomes amateurs.",
-    poster: cheminPoster(17)
+    poster: cheminImage(17)
   },
   {
     fichier: cheminVideo(18),
@@ -251,7 +252,7 @@ const CATALOGUE = [
     duree: "08:03",
     categories: ["Cuisine", "Portrait", "Reportage"],
     description: "Dans les coulisses d'une boulangerie artisanale.",
-    poster: cheminPoster(18)
+    poster: cheminImage(18)
   },
   {
     fichier: cheminVideo(19),
@@ -261,7 +262,7 @@ const CATALOGUE = [
     duree: "11:11",
     categories: ["Voyage", "Sport", "Nature"],
     description: "Traversée à la voile vers les îles Chausey.",
-    poster: cheminPoster(19)
+    poster: cheminImage(19)
   },
   {
     fichier: cheminVideo(20),
@@ -271,7 +272,7 @@ const CATALOGUE = [
     duree: "14:55",
     categories: ["Musique", "Reportage", "Court-métrage"],
     description: "Répétition générale avant le grand concert.",
-    poster: cheminPoster(20)
+    poster: cheminImage(20)
   },
   {
     fichier: cheminVideo(21),
@@ -281,7 +282,7 @@ const CATALOGUE = [
     duree: "10:47",
     categories: ["Voyage", "Sport", "Nature"],
     description: "Trois jours de marche dans le Jura.",
-    poster: cheminPoster(21)
+    poster: cheminImage(21)
   },
   {
     fichier: cheminVideo(22),
@@ -291,7 +292,7 @@ const CATALOGUE = [
     duree: "19:22",
     categories: ["Musique", "Reportage", "Portrait"],
     description: "Une nuit d'enregistrement avec un groupe émergent.",
-    poster: cheminPoster(22)
+    poster: cheminImage(22)
   },
   {
     fichier: cheminVideo(23),
@@ -301,7 +302,7 @@ const CATALOGUE = [
     duree: "16:36",
     categories: ["Portrait", "Documentaire", "Drame"],
     description: "Portrait d'un artisan horloger et de ses pendules.",
-    poster: cheminPoster(23)
+    poster: cheminImage(23)
   },
   {
     fichier: cheminVideo(24),
@@ -311,7 +312,7 @@ const CATALOGUE = [
     duree: "13:08",
     categories: ["Nature", "Documentaire", "Court-métrage"],
     description: "Le réveil du jardin filmé en time-lapse pendant un mois.",
-    poster: cheminPoster(24)
+    poster: cheminImage(24)
   }
   // >>> Ajoutez vos propres entrées ici, en respectant la même structure. <<<
 ];
